@@ -31,13 +31,14 @@
     }
 
     header {
-      height: 72px;
+      min-height: 72px;
       background: white;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 7%;
+      padding: 12px 7%;
+      gap: 15px;
     }
 
     .brand {
@@ -45,13 +46,56 @@
       font-weight: 800;
       color: var(--green);
       letter-spacing: -0.7px;
+      white-space: nowrap;
     }
 
     .brand span {
       color: var(--navy);
     }
 
-    .header-right button {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-link {
+      position: relative;
+      text-decoration: none;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .header-link:hover {
+      background: var(--light-green);
+    }
+
+    .notification-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      margin-left: 4px;
+      border-radius: 20px;
+      background: #d92d20;
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .notification-badge:empty {
+      display: none;
+    }
+
+    .logout-btn {
       background: transparent;
       border: 1px solid var(--border);
       padding: 10px 16px;
@@ -59,9 +103,10 @@
       cursor: pointer;
       color: var(--navy);
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    .header-right button:hover {
+    .logout-btn:hover {
       background: var(--light-green);
     }
 
@@ -76,7 +121,7 @@
       color: white;
       border-radius: 20px;
       padding: 35px;
-      margin-bottom: 28px;
+      margin-bottom: 25px;
       position: relative;
       overflow: hidden;
     }
@@ -90,8 +135,9 @@
       border-radius: 50%;
       right: -65px;
       top: -110px;
-      box-shadow: 0 0 0 25px rgba(255,255,255,0.04),
-                  0 0 0 55px rgba(255,255,255,0.03);
+      box-shadow:
+        0 0 0 25px rgba(255,255,255,0.04),
+        0 0 0 55px rgba(255,255,255,0.03);
       pointer-events: none;
     }
 
@@ -110,11 +156,45 @@
       font-size: 15px;
     }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+    }
+
+    .stat-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card strong {
+      display: block;
+      color: var(--green);
+      font-size: 30px;
+    }
+
+    .stat-card p {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
     .section-heading {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin: 32px 0 16px;
+      gap: 10px;
     }
 
     .section-heading h2 {
@@ -248,6 +328,12 @@
       margin-bottom: 5px;
     }
 
+    .stats-error {
+      color: var(--muted);
+      font-size: 12px;
+      margin: -18px 0 25px;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -277,12 +363,22 @@
       color: var(--green);
     }
 
-    @media (max-width: 650px) {
+    @media (max-width: 750px) {
       header {
-        padding: 0 5%;
-        height: 65px;
+        padding: 12px 5%;
+        flex-wrap: wrap;
       }
 
+      .header-right {
+        flex-wrap: wrap;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
       .brand {
         font-size: 18px;
       }
@@ -315,6 +411,22 @@
         gap: 5px;
       }
     }
+
+    @media (max-width: 420px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-right {
+        width: 100%;
+      }
+
+      .header-link,
+      .logout-btn {
+        flex: 1;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 
@@ -334,7 +446,12 @@
       <div class="brand">LKC <span>FINDER</span></div>
 
       <div class="header-right">
-        <button id="logoutBtn">Log out ↗</button>
+        <a href="requests.html" class="header-link">
+          Requests
+          <span id="notificationBadge" class="notification-badge"></span>
+        </a>
+
+        <button id="logoutBtn" class="logout-btn">Log out ↗</button>
       </div>
     </header>
 
@@ -345,6 +462,30 @@
         <h1>Welcome, <span id="welcomeName">Student</span> 👋</h1>
         <p>Discover your connection. Your campus community starts here.</p>
       </section>
+
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <small>Your connections</small>
+          <strong id="connectionCount">0</strong>
+          <p>Students you've mutually connected with.</p>
+        </div>
+
+        <div class="stat-card">
+          <small>Incoming requests</small>
+          <strong id="incomingCount">0</strong>
+          <p>Requests waiting for your response.</p>
+        </div>
+
+        <div class="stat-card">
+          <small>Requests you've sent</small>
+          <strong id="outgoingCount">0</strong>
+          <p>Requests awaiting a response.</p>
+        </div>
+
+      </section>
+
+      <p id="statsMessage" class="stats-error"></p>
 
       <div class="section-heading">
         <h2>Your profile</h2>
@@ -371,44 +512,32 @@
 
       <section class="discovery-grid">
 
-        <a href="discover.html?type=Education"
-           class="discovery-card">
-
+        <a href="discover.html?type=Education" class="discovery-card">
           <div class="card-icon">📚</div>
           <h3>Education</h3>
           <p>Find classmates, revision partners and students with similar academic interests.</p>
           <div class="card-bottom">Explore education →</div>
-
         </a>
 
-        <a href="discover.html?type=Friendship"
-           class="discovery-card">
-
+        <a href="discover.html?type=Friendship" class="discovery-card">
           <div class="card-icon">🤝</div>
           <h3>Friendship</h3>
           <p>Meet new people, build friendships and connect through shared interests.</p>
           <div class="card-bottom">Explore friendship →</div>
-
         </a>
 
-        <a href="discover.html?type=Relationship"
-           class="discovery-card">
-
+        <a href="discover.html?type=Relationship" class="discovery-card">
           <div class="card-icon">💚</div>
           <h3>Relationships</h3>
           <p>Explore meaningful romantic connections in a separate, age-restricted space.</p>
           <div class="card-bottom">Explore relationships →</div>
-
         </a>
 
-        <a href="discover.html?type=Professional"
-           class="discovery-card">
-
+        <a href="discover.html?type=Professional" class="discovery-card">
           <div class="card-icon">💼</div>
           <h3>Professional</h3>
           <p>Connect with aspiring entrepreneurs, business-minded students and future professionals.</p>
           <div class="card-bottom">Explore professional →</div>
-
         </a>
 
       </section>
@@ -440,7 +569,11 @@
 
     import {
       doc,
-      getDoc
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 
@@ -449,12 +582,102 @@
     const errorBox = document.getElementById("error");
     const errorMessage = document.getElementById("errorMessage");
 
+    const connectionCount = document.getElementById("connectionCount");
+    const incomingCount = document.getElementById("incomingCount");
+    const outgoingCount = document.getElementById("outgoingCount");
+    const notificationBadge = document.getElementById("notificationBadge");
+    const statsMessage = document.getElementById("statsMessage");
+
 
     function showError(message) {
       loading.style.display = "none";
       dashboard.style.display = "none";
       errorBox.style.display = "block";
       errorMessage.textContent = message;
+    }
+
+
+    async function loadConnectionStats(userId) {
+
+      statsMessage.textContent = "Updating your connection statistics...";
+
+      try {
+
+        const incomingQuery = query(
+          collection(db, "connectionRequests"),
+          where("receiverId", "==", userId)
+        );
+
+        const outgoingQuery = query(
+          collection(db, "connectionRequests"),
+          where("senderId", "==", userId)
+        );
+
+        const [incomingSnapshot, outgoingSnapshot] =
+          await Promise.all([
+            getDocs(incomingQuery),
+            getDocs(outgoingQuery)
+          ]);
+
+        const incomingRequests = incomingSnapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        const outgoingRequests = outgoingSnapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        const pendingIncoming = incomingRequests.filter(
+          request => request.status === "pending"
+        );
+
+        const pendingOutgoing = outgoingRequests.filter(
+          request => request.status === "pending"
+        );
+
+        // Count unique people with whom the current user has
+        // an accepted connection, not merely accepted request records.
+        const connectedUserIds = new Set();
+
+        incomingRequests.forEach(request => {
+          if (request.status === "accepted") {
+            connectedUserIds.add(request.senderId);
+          }
+        });
+
+        outgoingRequests.forEach(request => {
+          if (request.status === "accepted") {
+            connectedUserIds.add(request.receiverId);
+          }
+        });
+
+        connectionCount.textContent = connectedUserIds.size;
+        incomingCount.textContent = pendingIncoming.length;
+        outgoingCount.textContent = pendingOutgoing.length;
+
+        // The badge links directly to the Requests page.
+        if (pendingIncoming.length > 0) {
+          notificationBadge.textContent =
+            pendingIncoming.length > 99
+              ? "99+"
+              : pendingIncoming.length;
+        } else {
+          notificationBadge.textContent = "";
+        }
+
+        statsMessage.textContent = "";
+
+      } catch (error) {
+
+        console.error("Connection statistics error:", error);
+
+        statsMessage.textContent =
+          "Connection statistics are temporarily unavailable.";
+
+      }
+
     }
 
 
@@ -525,6 +748,9 @@
 
         loading.style.display = "none";
         dashboard.style.display = "block";
+
+        // Load accepted connections and pending request counts.
+        await loadConnectionStats(user.uid);
 
       } catch (error) {
 

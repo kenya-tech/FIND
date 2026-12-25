@@ -434,7 +434,6 @@
 
     card.append(name, meta, bio, tags, connection);
 
-    // Only offer categories selected by both students.
     const commonTypes = allowedTypes.filter(type =>
       (ownProfile.connectionTypes || []).includes(type) &&
       (student.connectionTypes || []).includes(type)
@@ -448,9 +447,10 @@
       note.className = "request-message";
       note.textContent =
         "You currently have no shared connection categories.";
-      requestArea.appendChild(note);
 
+      requestArea.appendChild(note);
       card.appendChild(requestArea);
+
       return card;
     }
 
@@ -483,6 +483,7 @@
 
       button.disabled = true;
       button.textContent = "Sending...";
+      message.textContent = "";
 
       try {
 
@@ -495,9 +496,47 @@
           requestId
         );
 
-        // Merge allows a previously rejected request to be resent.
-        // Existing pending or accepted requests cannot be overwritten
-        // because Firestore rules reject those updates.
+        const existingRequest = await getDoc(requestRef);
+
+        if (existingRequest.exists()) {
+
+          const existingStatus = existingRequest.data().status;
+
+          if (existingStatus === "pending") {
+            button.textContent = "Request Pending";
+            message.textContent =
+              "You have already sent this request. Check My Requests.";
+            return;
+          }
+
+          if (existingStatus === "accepted") {
+            button.textContent = "Already Connected";
+            message.textContent =
+              "You are already connected with this student in this category.";
+            return;
+          }
+
+          if (existingStatus === "rejected") {
+
+            await updateDoc(requestRef, {
+              status: "pending",
+              updatedAt: serverTimestamp()
+            });
+
+            button.textContent = "Request Sent";
+            message.textContent =
+              "Your request has been sent again.";
+
+            return;
+          }
+
+          button.textContent = "Send Request";
+          message.textContent =
+            "This request has an unexpected status. Please contact support.";
+
+          return;
+        }
+
         await setDoc(requestRef, {
           senderId: currentUser.uid,
           receiverId: student.uid,
@@ -505,11 +544,12 @@
           status: "pending",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
-        }, { merge: true });
+        });
 
         button.textContent = "Request Sent";
+
         message.textContent =
-          "Your request has been sent. You can check its status under My Requests.";
+          "Your request has been sent. Check My Requests for updates.";
 
       } catch (error) {
 
@@ -519,14 +559,16 @@
 
         if (error.code === "permission-denied") {
           message.textContent =
-            "A request already exists, or this action is not permitted. Check My Requests.";
+            "This request was not permitted. Check your account approval and connection categories.";
         } else {
           message.textContent =
             "We couldn't send your request. Please try again.";
         }
 
       } finally {
+
         button.disabled = false;
+
       }
 
     });
@@ -545,6 +587,7 @@
     grid.innerHTML = "";
 
     if (selectedType === "Relationship") {
+
       sectionTitle.textContent = "Relationships";
 
       showMessage(
@@ -583,9 +626,11 @@
       (filtered.length === 1 ? " student" : " students");
 
     if (filtered.length === 0) {
+
       showMessage(
         "No students found for this search. Try another category or search term."
       );
+
       return;
     }
 
@@ -618,7 +663,6 @@
   searchInput.addEventListener("input", renderStudents);
 
 
-  // Read selected category from dashboard.
   const params = new URLSearchParams(window.location.search);
   const requestedType = params.get("type");
 
@@ -635,13 +679,14 @@
   }
 
   document.querySelectorAll(".filters button").forEach(button => {
+
     if (button.dataset.type === selectedType) {
       button.classList.add("active");
     }
+
   });
 
 
-  // Authenticate and load student profiles.
   onAuthStateChanged(auth, async user => {
 
     if (!user) {
@@ -712,3 +757,4 @@
 
 </body>
 </html>
+v

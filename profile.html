@@ -5,7 +5,284 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complete Profile | LKC FINDER</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Profile | LKC FINDER</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f3f7f4;color:#17251e;min-height:100vh;padding:35px 18px}
+.container{max-width:680px;margin:auto}
+.brand{font-weight:800;letter-spacing:3px;color:#176b45;margin-bottom:25px}
+.card{background:white;border-radius:18px;padding:32px;box-shadow:0 10px 35px rgba(0,0,0,.05)}
+h1{font-size:28px;margin-bottom:8px}
+.subtitle{color:#77847c;margin-bottom:28px;line-height:1.6}
+.section{margin-top:25px}
+.section h3{font-size:16px;margin-bottom:13px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.field{margin-bottom:20px}
+input[type=text],select,textarea{width:100%;padding:14px;border:1px solid #dce5df;border-radius:10px;font:inherit;background:white;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#176b45}
+textarea{resize:vertical;min-height:100px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{border:1px solid #dce5df;border-radius:10px;padding:12px;display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
+.option:has(input:checked){border-color:#176b45;background:#eef7f1;color:#176b45}
+.option input{accent-color:#176b45}
+.hint{font-size:12px;color:#7b8980;margin-top:8px;line-height:1.5}
+button{width:100%;background:#176b45;color:white;border:0;border-radius:10px;padding:16px;font-size:15px;font-weight:800;cursor:pointer;margin-top:28px}
+button:disabled{opacity:.6;cursor:wait}
+.message{display:none;padding:13px;border-radius:9px;margin-top:16px;font-size:14px;line-height:1.5}
+.message.error{display:block;background:#fff0f0;color:#a12d2d}
+.message.success{display:block;background:#eaf7ef;color:#176b45}
+@media(max-width:520px){.card{padding:22px}.options{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="brand">LKC FINDER</div>
+
+<div class="card">
+<h1>Let's get to know you.</h1>
+<p class="subtitle">Complete your profile so we can help you discover people who share your interests and goals.</p>
+
+<form id="profileForm">
+
+<div class="field">
+<label for="displayName">What should people call you?</label>
+<input type="text" id="displayName" maxlength="30" placeholder="Your preferred name" required>
+</div>
+
+<div class="section">
+<h3>Your education</h3>
+
+<div class="field">
+<label for="course">Course</label>
+<select id="course" required>
+<option value="">Select your course</option>
+<option value="Bachelor of Commerce">Bachelor of Commerce</option>
+<option value="Project Planning and Management">Project Planning and Management</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="year">Year of study</label>
+<select id="year" required>
+<option value="">Select your year</option>
+<option value="Year 1">Year 1</option>
+<option value="Year 2">Year 2</option>
+<option value="Year 3">Year 3</option>
+<option value="Year 4">Year 4</option>
+<option value="Other">Other</option>
+</select>
+</div>
+</div>
+
+<div class="section">
+<h3>Tell us about yourself</h3>
+<div class="field">
+<label for="bio">Short introduction</label>
+<textarea id="bio" maxlength="300" placeholder="What are you passionate about? What do you enjoy doing?"></textarea>
+<p class="hint">Maximum 300 characters. Avoid sharing private information.</p>
+</div>
+</div>
+
+<div class="section">
+<h3>What are your interests?</h3>
+<p class="hint">Choose up to five.</p>
+<div class="options" id="interestOptions">
+<label class="option"><input type="checkbox" value="Technology"> Technology</label>
+<label class="option"><input type="checkbox" value="Business"> Business</label>
+<label class="option"><input type="checkbox" value="Entrepreneurship"> Entrepreneurship</label>
+<label class="option"><input type="checkbox" value="Sports and fitness"> Sports and fitness</label>
+<label class="option"><input type="checkbox" value="Music"> Music</label>
+<label class="option"><input type="checkbox" value="Movies and entertainment"> Movies and entertainment</label>
+<label class="option"><input type="checkbox" value="Travel"> Travel</label>
+<label class="option"><input type="checkbox" value="Reading"> Reading</label>
+<label class="option"><input type="checkbox" value="Faith and spirituality"> Faith and spirituality</label>
+<label class="option"><input type="checkbox" value="Arts and creativity"> Arts and creativity</label>
+</div>
+</div>
+
+<div class="section">
+<h3>What connections are you looking for?</h3>
+<p class="hint">You can select more than one.</p>
+<div class="options" id="connectionOptions">
+<label class="option"><input type="checkbox" value="Education"> Study partners</label>
+<label class="option"><input type="checkbox" value="Friendship"> Friendship</label>
+<label class="option"><input type="checkbox" value="Relationship"> Relationship</label>
+<label class="option"><input type="checkbox" value="Professional"> Professional connections</label>
+</div>
+</div>
+
+<button type="submit" id="saveButton">SAVE MY PROFILE →</button>
+<div id="message" class="message" role="status"></div>
+
+</form>
+</div>
+</div>
+
+<script type="module">
+import {auth,db} from "./js/firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  doc,getDoc,setDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const form=document.getElementById("profileForm");
+const message=document.getElementById("message");
+const button=document.getElementById("saveButton");
+
+let currentUser=null;
+let existingProfile=false;
+
+function showMessage(text,type){
+  message.textContent=text;
+  message.className="message "+type;
+}
+
+function selectedValues(container){
+  return [...document.querySelectorAll(`#${container} input:checked`)]
+    .map(input=>input.value);
+}
+
+function fillCheckboxes(container,values){
+  document.querySelectorAll(`#${container} input`).forEach(input=>{
+    input.checked=values.includes(input.value);
+  });
+}
+
+document.querySelectorAll('#interestOptions input').forEach(input=>{
+  input.addEventListener("change",()=>{
+    const selected=selectedValues("interestOptions");
+    if(selected.length>5){
+      input.checked=false;
+      showMessage("Please choose no more than five interests.","error");
+    }else{
+      message.className="message";
+    }
+  });
+});
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    window.location.href="auth.html";
+    return;
+  }
+
+  currentUser=user;
+
+  try{
+    const account=await getDoc(doc(db,"users",user.uid));
+
+    if(!account.exists() ||
+       account.data().status!=="approved" ||
+       account.data().verified!==true){
+      showMessage("Your account must be approved before completing your profile.","error");
+      form.querySelector("button").disabled=true;
+      return;
+    }
+
+    const profile=await getDoc(doc(db,"profiles",user.uid));
+
+    if(profile.exists()){
+      existingProfile=true;
+      const data=profile.data();
+
+      document.getElementById("displayName").value=data.displayName||"";
+      document.getElementById("course").value=data.course||"";
+      document.getElementById("year").value=data.year||"";
+      document.getElementById("bio").value=data.bio||"";
+
+      fillCheckboxes("interestOptions",data.interests||[]);
+      fillCheckboxes("connectionOptions",data.connectionTypes||[]);
+
+      button.textContent="UPDATE MY PROFILE →";
+    }
+
+  }catch(error){
+    showMessage("Unable to load your profile. Please refresh and try again.","error");
+  }
+});
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  if(!currentUser){
+    showMessage("Please log in first.","error");
+    return;
+  }
+
+  const displayName=document.getElementById("displayName").value.trim();
+  const course=document.getElementById("course").value;
+  const year=document.getElementById("year").value;
+  const bio=document.getElementById("bio").value.trim();
+  const interests=selectedValues("interestOptions");
+  const connectionTypes=selectedValues("connectionOptions");
+
+  if(displayName.length<2){
+    showMessage("Please enter a display name of at least two characters.","error");
+    return;
+  }
+
+  if(interests.length===0){
+    showMessage("Please select at least one interest.","error");
+    return;
+  }
+
+  if(connectionTypes.length===0){
+    showMessage("Please select at least one type of connection.","error");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="SAVING...";
+
+  try{
+    const data={
+      displayName,
+      course,
+      year,
+      bio,
+      interests,
+      connectionTypes,
+      updatedAt:serverTimestamp()
+    };
+
+    if(!existingProfile){
+      data.createdAt=serverTimestamp();
+    }
+
+    await setDoc(
+      doc(db,"profiles",currentUser.uid),
+      data,
+      {merge:true}
+    );
+
+    existingProfile=true;
+    button.textContent="UPDATE MY PROFILE →";
+    showMessage("Your profile has been saved successfully! Your discovery dashboard is the next step.","success");
+
+  }catch(error){
+    console.error(error);
+    showMessage("We could not save your profile. Please check your Firestore rules and try again.","error");
+  }finally{
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
+p" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Requests | LKC FINDER</title>
+  <title>My Connections | LKC FINDER</title>
 
   <style>
     :root {
@@ -15,7 +15,7 @@
       --background: #f5f8f6;
       --muted: #718078;
       --border: #e5ece8;
-      --red: #b83232;
+      --red: #b42318;
     }
 
     * {
@@ -37,6 +37,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -49,7 +51,13 @@
       color: var(--navy);
     }
 
-    header a {
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
       color: var(--green);
       text-decoration: none;
       font-size: 14px;
@@ -57,41 +65,75 @@
     }
 
     main {
-      max-width: 950px;
+      max-width: 1050px;
       margin: 35px auto;
       padding: 0 20px;
     }
 
-    .intro {
+    .heading {
       margin-bottom: 25px;
     }
 
-    .intro h1 {
-      font-size: 29px;
+    .heading h1 {
+      font-size: 28px;
       margin-bottom: 8px;
     }
 
-    .intro p {
+    .heading p {
       color: var(--muted);
       font-size: 14px;
       line-height: 1.6;
     }
 
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 20px;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+
+    .stat-card strong {
+      font-size: 27px;
+      color: var(--green);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
     .tabs {
       display: flex;
-      gap: 10px;
-      margin-bottom: 22px;
       flex-wrap: wrap;
+      gap: 9px;
     }
 
     .tabs button {
       border: 1px solid var(--border);
       background: white;
-      color: var(--navy);
-      padding: 11px 20px;
+      padding: 10px 16px;
       border-radius: 25px;
       cursor: pointer;
-      font-weight: 700;
+      color: var(--navy);
+      font-weight: 600;
     }
 
     .tabs button.active {
@@ -100,71 +142,59 @@
       border-color: var(--green);
     }
 
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-
-    .section-heading h2 {
-      font-size: 19px;
-    }
-
-    .count {
-      font-size: 13px;
-      color: var(--muted);
+    .refresh {
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
     }
 
     .request-list {
       display: grid;
-      gap: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
     }
 
     .request-card {
       background: white;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 20px;
-    }
-
-    .request-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: flex-start;
-      margin-bottom: 12px;
     }
 
     .request-card h3 {
       font-size: 17px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .meta {
-      font-size: 13px;
       color: var(--muted);
-      line-height: 1.6;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 13px;
     }
 
     .status {
+      display: inline-block;
       padding: 6px 10px;
       border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      background: #fff4d9;
-      color: #8b6500;
-    }
-
-    .status.accepted {
       background: var(--light);
       color: var(--dark);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .status.pending {
+      background: #fff5db;
+      color: #8a5a00;
     }
 
     .status.rejected {
-      background: #fceaea;
+      background: #fdebea;
       color: var(--red);
     }
 
@@ -172,15 +202,15 @@
       display: flex;
       gap: 9px;
       margin-top: 15px;
-      flex-wrap: wrap;
     }
 
     .actions button {
-      padding: 10px 17px;
+      flex: 1;
+      padding: 11px;
       border: none;
       border-radius: 8px;
-      font-weight: 700;
       cursor: pointer;
+      font-weight: 700;
     }
 
     .accept {
@@ -189,11 +219,11 @@
     }
 
     .decline {
-      background: #fceaea;
+      background: #fcebea;
       color: var(--red);
     }
 
-    .actions button:disabled {
+    button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
@@ -201,53 +231,47 @@
     .empty {
       background: white;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 35px 20px;
       text-align: center;
       color: var(--muted);
       line-height: 1.7;
+      grid-column: 1 / -1;
     }
 
-    .message {
+    .error {
+      color: var(--red);
       font-size: 13px;
-      color: var(--muted);
       margin-top: 12px;
-      line-height: 1.5;
-    }
-
-    .refresh {
-      margin-top: 20px;
-      border: 1px solid var(--green);
-      background: white;
-      color: var(--green);
-      padding: 11px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
     }
 
     footer {
       text-align: center;
-      padding: 40px 15px;
       color: var(--muted);
       font-size: 12px;
+      padding: 40px 15px;
     }
 
-    @media(max-width: 600px) {
+    @media (max-width: 650px) {
       header {
         padding: 17px 5%;
       }
 
       main {
+        margin-top: 25px;
         padding: 0 15px;
       }
 
-      .intro h1 {
-        font-size: 25px;
+      .stats {
+        grid-template-columns: 1fr;
       }
 
-      .request-top {
-        flex-direction: column;
+      .request-list {
+        grid-template-columns: 1fr;
+      }
+
+      .heading h1 {
+        font-size: 24px;
       }
     }
   </style>
@@ -257,33 +281,56 @@
 
 <header>
   <div class="brand">LKC <span>FINDER</span></div>
-  <a href="discover.html">← Discover Students</a>
+
+  <nav>
+    <a href="discover.html">Discover</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
 </header>
 
 <main>
 
-  <section class="intro">
-    <h1>My Requests</h1>
-    <p>Manage the connections you're interested in and the people who have reached out to you.</p>
+  <section class="heading">
+    <h1>My Connections</h1>
+    <p>Manage your requests and see the people you've connected with.</p>
   </section>
 
-  <div class="tabs">
-    <button class="active" data-tab="incoming">Incoming Requests</button>
-    <button data-tab="outgoing">Sent Requests</button>
-  </div>
+  <section class="stats">
+    <div class="stat-card">
+      <span>Accepted connections</span>
+      <strong id="connectionCount">0</strong>
+    </div>
 
-  <div class="section-heading">
-    <h2 id="sectionTitle">Incoming Requests</h2>
-    <span class="count" id="requestCount">Loading...</span>
+    <div class="stat-card">
+      <span>Incoming pending</span>
+      <strong id="incomingCount">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Outgoing pending</span>
+      <strong id="outgoingCount">0</strong>
+    </div>
+  </section>
+
+  <div class="toolbar">
+
+    <div class="tabs">
+      <button class="active" data-tab="incoming">Incoming</button>
+      <button data-tab="outgoing">Sent</button>
+      <button data-tab="accepted">Connections</button>
+    </div>
+
+    <button class="refresh" id="refreshButton">
+      Refresh
+    </button>
+
   </div>
 
   <section class="request-list" id="requestList">
     <div class="empty">Loading your requests...</div>
   </section>
 
-  <button class="refresh" id="refreshButton">Refresh Requests</button>
-
-  <p class="message" id="pageMessage"></p>
+  <p class="error" id="errorMessage"></p>
 
 </main>
 
@@ -312,78 +359,86 @@
 
 
   const requestList = document.getElementById("requestList");
-  const requestCount = document.getElementById("requestCount");
-  const sectionTitle = document.getElementById("sectionTitle");
-  const pageMessage = document.getElementById("pageMessage");
-  const refreshButton = document.getElementById("refreshButton");
+  const connectionCount = document.getElementById("connectionCount");
+  const incomingCount = document.getElementById("incomingCount");
+  const outgoingCount = document.getElementById("outgoingCount");
+  const errorMessage = document.getElementById("errorMessage");
 
   let currentUser = null;
   let incomingRequests = [];
   let outgoingRequests = [];
+  let acceptedRequests = [];
   let activeTab = "incoming";
-  let loading = false;
+  let actionInProgress = false;
 
 
-  function showMessage(message) {
+  function showEmpty(message) {
     requestList.innerHTML = "";
 
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = message;
+    const box = document.createElement("div");
+    box.className = "empty";
+    box.textContent = message;
 
-    requestList.appendChild(empty);
-    requestCount.textContent = "0 requests";
+    requestList.appendChild(box);
   }
 
 
   function createStatus(status) {
     const badge = document.createElement("span");
-    badge.className = "status";
-
-    if (status === "accepted") {
-      badge.classList.add("accepted");
-    } else if (status === "rejected") {
-      badge.classList.add("rejected");
-    }
-
-    const labels = {
-      pending: "PENDING",
-      accepted: "ACCEPTED",
-      rejected: "DECLINED"
-    };
-
-    badge.textContent = labels[status] || status.toUpperCase();
-
+    badge.className = "status " + status;
+    badge.textContent = status;
     return badge;
   }
 
 
-  function createRequestCard(request, direction) {
+  async function getOtherProfile(uid) {
+
+    try {
+      const snapshot = await getDoc(
+        doc(db, "profiles", uid)
+      );
+
+      if (!snapshot.exists()) {
+        return null;
+      }
+
+      return snapshot.data();
+
+    } catch (error) {
+      console.error("Profile lookup error:", error);
+      return null;
+    }
+
+  }
+
+
+  async function createRequestCard(request, direction) {
+
+    const otherUserId =
+      direction === "incoming"
+        ? request.senderId
+        : request.receiverId;
+
+    const profile = await getOtherProfile(otherUserId);
 
     const card = document.createElement("article");
     card.className = "request-card";
 
-    const top = document.createElement("div");
-    top.className = "request-top";
-
-    const details = document.createElement("div");
-
     const name = document.createElement("h3");
-    name.textContent = request.otherName || "Student";
+    name.textContent =
+      profile?.displayName || "LKC FINDER student";
 
-    const meta = document.createElement("p");
+    const meta = document.createElement("div");
     meta.className = "meta";
 
     meta.textContent =
-      `${request.connectionType} connection · ${
-        direction === "incoming" ? "Sent you a request" : "You sent a request"
-      }`;
+      `${profile?.course || "Course not specified"} · ` +
+      `${profile?.year || "Year not specified"} · ` +
+      `${request.connectionType || "Connection"}`;
 
-    details.append(name, meta);
+    const status = createStatus(request.status);
 
-    top.append(details, createStatus(request.status));
-
-    card.appendChild(top);
+    card.append(name, meta, status);
 
     if (direction === "incoming" && request.status === "pending") {
 
@@ -398,138 +453,113 @@
       declineButton.className = "decline";
       declineButton.textContent = "Decline";
 
-      const feedback = document.createElement("p");
-      feedback.className = "message";
+      acceptButton.addEventListener("click", () =>
+        changeRequestStatus(request.id, "accepted", acceptButton, declineButton)
+      );
 
-      async function respond(newStatus, button) {
-
-        acceptButton.disabled = true;
-        declineButton.disabled = true;
-        feedback.textContent = "Updating request...";
-
-        try {
-
-          await updateDoc(
-            doc(db, "connectionRequests", request.id),
-            {
-              status: newStatus,
-              updatedAt: serverTimestamp()
-            }
-          );
-
-          feedback.textContent =
-            newStatus === "accepted"
-              ? "Connection request accepted."
-              : "Connection request declined.";
-
-          await loadRequests();
-
-        } catch (error) {
-
-          console.error("Request response error:", error);
-
-          feedback.textContent =
-            "We couldn't update this request. Please refresh and try again.";
-
-          acceptButton.disabled = false;
-          declineButton.disabled = false;
-        }
-      }
-
-      acceptButton.addEventListener("click", () => {
-        respond("accepted", acceptButton);
-      });
-
-      declineButton.addEventListener("click", () => {
-        respond("rejected", declineButton);
-      });
+      declineButton.addEventListener("click", () =>
+        changeRequestStatus(request.id, "rejected", acceptButton, declineButton)
+      );
 
       actions.append(acceptButton, declineButton);
-      card.append(actions, feedback);
-    }
+      card.appendChild(actions);
 
-    if (direction === "outgoing" && request.status === "pending") {
-      const note = document.createElement("p");
-      note.className = "message";
-      note.textContent = "Waiting for the other student to respond.";
-      card.appendChild(note);
-    }
-
-    if (request.status === "accepted") {
-      const note = document.createElement("p");
-      note.className = "message";
-      note.textContent =
-        "This connection has been accepted. Private messaging will be introduced in a later stage.";
-      card.appendChild(note);
-    }
-
-    if (request.status === "rejected") {
-      const note = document.createElement("p");
-      note.className = "message";
-      note.textContent =
-        "This request was declined.";
-      card.appendChild(note);
     }
 
     return card;
   }
 
 
-  function renderRequests() {
+  async function changeRequestStatus(
+    requestId,
+    newStatus,
+    acceptButton,
+    declineButton
+  ) {
+
+    if (actionInProgress) return;
+
+    actionInProgress = true;
+
+    acceptButton.disabled = true;
+    declineButton.disabled = true;
+
+    try {
+
+      await updateDoc(
+        doc(db, "connectionRequests", requestId),
+        {
+          status: newStatus,
+          updatedAt: serverTimestamp()
+        }
+      );
+
+      await loadRequests();
+
+    } catch (error) {
+
+      console.error("Request update error:", error);
+
+      errorMessage.textContent =
+        "We couldn't update this request. Please refresh and try again.";
+
+      acceptButton.disabled = false;
+      declineButton.disabled = false;
+
+    } finally {
+      actionInProgress = false;
+    }
+
+  }
+
+
+  async function renderRequests() {
 
     requestList.innerHTML = "";
-    pageMessage.textContent = "";
 
-    const requests =
-      activeTab === "incoming"
-        ? incomingRequests
-        : outgoingRequests;
+    let requests = [];
 
-    sectionTitle.textContent =
-      activeTab === "incoming"
-        ? "Incoming Requests"
-        : "Sent Requests";
-
-    requestCount.textContent =
-      requests.length +
-      (requests.length === 1 ? " request" : " requests");
+    if (activeTab === "incoming") {
+      requests = incomingRequests;
+    } else if (activeTab === "outgoing") {
+      requests = outgoingRequests;
+    } else {
+      requests = acceptedRequests;
+    }
 
     if (requests.length === 0) {
-      showMessage(
-        activeTab === "incoming"
-          ? "You don't have any incoming requests yet."
-          : "You haven't sent any connection requests yet."
-      );
+
+      const messages = {
+        incoming: "You don't have any incoming requests yet.",
+        outgoing: "You haven't sent any requests yet.",
+        accepted: "You don't have accepted connections yet."
+      };
+
+      showEmpty(messages[activeTab]);
       return;
     }
 
-    requests.forEach(request => {
-      requestList.appendChild(
-        createRequestCard(request, activeTab)
-      );
-    });
+    for (const request of requests) {
+
+      const direction =
+        activeTab === "incoming" ? "incoming" : "outgoing";
+
+      const card = await createRequestCard(request, direction);
+
+      requestList.appendChild(card);
+
+    }
+
   }
 
 
   async function loadRequests() {
 
-    if (!currentUser || loading) return;
-
-    loading = true;
-    refreshButton.disabled = true;
-    refreshButton.textContent = "Loading...";
-
-    requestList.innerHTML = "";
-
-    const loadingBox = document.createElement("div");
-    loadingBox.className = "empty";
-    loadingBox.textContent = "Loading your requests...";
-    requestList.appendChild(loadingBox);
+    errorMessage.textContent = "";
+    requestList.innerHTML =
+      '<div class="empty">Loading your connections...</div>';
 
     try {
-
-      // Firestore rules require each query to filter by the user
-      // who is allowed to read the request.
 
       const incomingQuery = query(
         collection(db, "connectionRequests"),
@@ -547,97 +577,51 @@
           getDocs(outgoingQuery)
         ]);
 
-      incomingRequests = await Promise.all(
-        incomingSnapshot.docs.map(async item => {
+      incomingRequests = incomingSnapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
 
-          const data = item.data();
+      outgoingRequests = outgoingSnapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
 
-          let otherName = "Student";
+      acceptedRequests = [
+        ...incomingRequests,
+        ...outgoingRequests
+      ].filter(request => request.status === "accepted");
 
-          try {
-            const profile = await getDoc(
-              doc(db, "profiles", data.senderId)
-            );
-
-            if (profile.exists()) {
-              otherName =
-                profile.data().displayName || "Student";
-            }
-          } catch (error) {
-            console.error("Could not load sender profile:", error);
-          }
-
-          return {
-            ...data,
-            id: item.id,
-            otherName
-          };
-
-        })
+      const pendingIncoming = incomingRequests.filter(
+        request => request.status === "pending"
       );
 
-      outgoingRequests = await Promise.all(
-        outgoingSnapshot.docs.map(async item => {
-
-          const data = item.data();
-
-          let otherName = "Student";
-
-          try {
-            const profile = await getDoc(
-              doc(db, "profiles", data.receiverId)
-            );
-
-            if (profile.exists()) {
-              otherName =
-                profile.data().displayName || "Student";
-            }
-          } catch (error) {
-            console.error("Could not load recipient profile:", error);
-          }
-
-          return {
-            ...data,
-            id: item.id,
-            otherName
-          };
-
-        })
+      const pendingOutgoing = outgoingRequests.filter(
+        request => request.status === "pending"
       );
 
-      incomingRequests.sort((a, b) =>
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-      );
+      connectionCount.textContent = acceptedRequests.length;
+      incomingCount.textContent = pendingIncoming.length;
+      outgoingCount.textContent = pendingOutgoing.length;
 
-      outgoingRequests.sort((a, b) =>
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-      );
-
-      renderRequests();
+      await renderRequests();
 
     } catch (error) {
 
       console.error("Loading requests error:", error);
 
-      showMessage(
-        "We couldn't load your requests. Check your internet connection and Firestore rules."
+      showEmpty(
+        "We couldn't load your requests. Check your internet connection and Firestore permissions."
       );
 
-    } finally {
-
-      loading = false;
-      refreshButton.disabled = false;
-      refreshButton.textContent = "Refresh Requests";
-
     }
+
   }
 
 
   document.querySelectorAll(".tabs button").forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
 
       activeTab = button.dataset.tab;
 
@@ -647,14 +631,17 @@
 
       button.classList.add("active");
 
-      renderRequests();
+      await renderRequests();
 
     });
 
   });
 
 
-  refreshButton.addEventListener("click", loadRequests);
+  document.getElementById("refreshButton").addEventListener(
+    "click",
+    loadRequests
+  );
 
 
   onAuthStateChanged(auth, async user => {
@@ -673,7 +660,7 @@
       );
 
       if (!accountSnapshot.exists()) {
-        showMessage("Your account could not be found.");
+        showEmpty("Your account could not be found.");
         return;
       }
 
@@ -683,7 +670,7 @@
         account.status !== "approved" ||
         account.verified !== true
       ) {
-        showMessage("Your account is awaiting approval.");
+        showEmpty("Your account is awaiting verification.");
         return;
       }
 
@@ -691,11 +678,9 @@
 
     } catch (error) {
 
-      console.error("Account verification error:", error);
+      console.error("Authentication error:", error);
 
-      showMessage(
-        "We couldn't verify your account. Please try again."
-      );
+      showEmpty("We couldn't verify your account.");
 
     }
 

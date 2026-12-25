@@ -5,11 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101713">
-
     <title>Account | LKC FINDER</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -33,17 +30,12 @@
         }
 
         .visual {
-            position: relative;
             display: flex;
             align-items: flex-end;
             padding: 55px;
             color: white;
             background:
-                linear-gradient(
-                    to top,
-                    rgba(5, 20, 13, 0.85),
-                    rgba(5, 20, 13, 0.08)
-                ),
+                linear-gradient(to top, rgba(5,20,13,.85), rgba(5,20,13,.08)),
                 url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85");
             background-size: cover;
             background-position: center;
@@ -53,13 +45,11 @@
             font-size: clamp(2.5rem, 5vw, 4.5rem);
             font-weight: 800;
             line-height: 1.05;
-            letter-spacing: 0.04em;
         }
 
         .visual p {
             margin-top: 15px;
-            font-size: 1.05rem;
-            color: rgba(255,255,255,0.88);
+            color: rgba(255,255,255,.88);
         }
 
         .form-side {
@@ -71,7 +61,7 @@
 
         .form-container {
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
         }
 
         .back {
@@ -84,9 +74,8 @@
 
         .brand {
             color: #176b45;
-            font-size: 1.05rem;
             font-weight: 800;
-            letter-spacing: 0.12em;
+            letter-spacing: .12em;
         }
 
         .heading {
@@ -99,7 +88,6 @@
             color: #77847c;
             margin-top: 8px;
             margin-bottom: 25px;
-            font-size: 0.94rem;
         }
 
         .tabs {
@@ -116,7 +104,6 @@
             background: transparent;
             padding: 13px;
             font-family: inherit;
-            font-size: 0.95rem;
             font-weight: 700;
             color: #77847c;
             border-radius: 9px;
@@ -126,7 +113,6 @@
         .tab.active {
             background: white;
             color: #176b45;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
         .form {
@@ -135,42 +121,34 @@
 
         .form.active {
             display: block;
-            animation: fadeIn 0.3s ease;
+            animation: fadeIn .3s ease;
         }
 
         .field {
-            margin-bottom: 17px;
+            margin-bottom: 20px;
         }
 
         label {
             display: block;
-            font-size: 0.87rem;
+            font-size: .9rem;
             font-weight: 700;
             margin-bottom: 8px;
         }
 
-        input, select {
+        input {
             width: 100%;
-            padding: 14px 15px;
+            padding: 15px;
             border: 1px solid #dce5df;
             border-radius: 10px;
             background: white;
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: .95rem;
             outline: none;
-            color: #17251e;
-            transition: 0.2s;
         }
 
-        input:focus, select:focus {
+        input:focus {
             border-color: #176b45;
-            box-shadow: 0 0 0 3px rgba(23,107,69,0.09);
-        }
-
-        .two-columns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 13px;
+            box-shadow: 0 0 0 3px rgba(23,107,69,.09);
         }
 
         .password-wrap {
@@ -206,16 +184,14 @@
             font-size: 1rem;
             font-weight: 800;
             cursor: pointer;
-            transition: 0.2s;
         }
 
         .submit:hover {
             background: #104d31;
-            transform: translateY(-2px);
         }
 
         .notice {
-            font-size: 0.78rem;
+            font-size: .78rem;
             line-height: 1.6;
             color: #7b8980;
             margin-top: 18px;
@@ -226,7 +202,7 @@
             padding: 12px;
             border-radius: 9px;
             margin-bottom: 16px;
-            font-size: 0.88rem;
+            font-size: .88rem;
         }
 
         .message.error {
@@ -263,17 +239,6 @@
             .form-side {
                 padding: 35px 22px;
             }
-
-            .back {
-                margin-bottom: 25px;
-            }
-        }
-
-        @media(max-width: 400px) {
-            .two-columns {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
         }
     </style>
 </head>
@@ -297,88 +262,58 @@
             <div class="brand">LKC FINDER</div>
 
             <h2 class="heading" id="heading">Create account</h2>
+
             <p class="subheading" id="subheading">
                 Start discovering meaningful connections.
             </p>
 
             <div class="tabs">
-                <button class="tab active" id="registerTab" type="button"
-                    onclick="showForm('register')">Register</button>
+                <button class="tab active" id="registerTab"
+                    type="button" onclick="showForm('register')">
+                    Register
+                </button>
 
-                <button class="tab" id="loginTab" type="button"
-                    onclick="showForm('login')">Login</button>
+                <button class="tab" id="loginTab"
+                    type="button" onclick="showForm('login')">
+                    Login
+                </button>
             </div>
 
             <div id="message" class="message" role="status"></div>
 
-            <!-- REGISTRATION FORM -->
+            <!-- REGISTRATION -->
+
             <form class="form active" id="registerForm">
 
                 <div class="field">
-                    <label for="fullName">Full name</label>
-                    <input type="text" id="fullName"
-                        placeholder="Enter your full name" required>
-                </div>
+                    <label for="registerUsername">
+                        Username (University registration number)
+                    </label>
 
-                <div class="field">
-                    <label for="regNumber">University registration number</label>
-                    <input type="text" id="regNumber"
-                        placeholder="e.g. BCOM/1234/2023" required>
-                </div>
-
-                <div class="field">
-                    <label for="email">Email address</label>
-                    <input type="email" id="email"
-                        placeholder="Enter your email address" required>
-                </div>
-
-                <div class="two-columns">
-
-                    <div class="field">
-                        <label for="year">Year of study</label>
-                        <select id="year" required>
-                            <option value="">Select year</option>
-                            <option>Year 1</option>
-                            <option>Year 2</option>
-                            <option>Year 3</option>
-                            <option>Year 4</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label for="course">Course</label>
-                        <select id="course" required>
-                            <option value="">Select course</option>
-                            <option>Bachelor of Commerce</option>
-                            <option>Project Planning and Management</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
+                    <input
+                        type="text"
+                        id="registerUsername"
+                        placeholder="e.g. BCOM/1234/2023"
+                        autocomplete="username"
+                        required
+                    >
                 </div>
 
                 <div class="field">
                     <label for="registerPassword">Password</label>
+
                     <div class="password-wrap">
-                        <input type="password" id="registerPassword"
-                            placeholder="Create a password"
-                            minlength="8" required>
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Create your password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
                         <button class="show-password" type="button"
                             onclick="togglePassword('registerPassword', this)">
-                            Show
-                        </button>
-                    </div>
-                </div>
-
-                <div class="field">
-                    <label for="confirmPassword">Confirm password</label>
-                    <div class="password-wrap">
-                        <input type="password" id="confirmPassword"
-                            placeholder="Repeat your password"
-                            minlength="8" required>
-                        <button class="show-password" type="button"
-                            onclick="togglePassword('confirmPassword', this)">
                             Show
                         </button>
                     </div>
@@ -389,27 +324,41 @@
                 </button>
 
                 <p class="notice">
-                    By creating an account, you agree to use LKC FINDER
-                    respectfully and responsibly. Account verification
-                    will be part of the registration process.
+                    Use your correct University registration number.
+                    Keep your password private. Account verification
+                    will be required before accessing the platform.
                 </p>
 
             </form>
 
-            <!-- LOGIN FORM -->
+            <!-- LOGIN -->
+
             <form class="form" id="loginForm">
 
                 <div class="field">
-                    <label for="loginEmail">Email address</label>
-                    <input type="email" id="loginEmail"
-                        placeholder="Enter your email address" required>
+                    <label for="loginUsername">Username</label>
+
+                    <input
+                        type="text"
+                        id="loginUsername"
+                        placeholder="Enter your registration number"
+                        autocomplete="username"
+                        required
+                    >
                 </div>
 
                 <div class="field">
                     <label for="loginPassword">Password</label>
+
                     <div class="password-wrap">
-                        <input type="password" id="loginPassword"
-                            placeholder="Enter your password" required>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
                         <button class="show-password" type="button"
                             onclick="togglePassword('loginPassword', this)">
                             Show
@@ -433,6 +382,7 @@
 </div>
 
 <script>
+
     function showForm(type) {
 
         const registerForm = document.getElementById('registerForm');
@@ -444,8 +394,10 @@
         const heading = document.getElementById('heading');
         const subheading = document.getElementById('subheading');
 
-        document.getElementById('message').className = 'message';
-        document.getElementById('message').textContent = '';
+        const message = document.getElementById('message');
+
+        message.className = 'message';
+        message.textContent = '';
 
         if (type === 'register') {
 
@@ -500,19 +452,8 @@
 
             event.preventDefault();
 
-            const password =
-                document.getElementById('registerPassword').value;
-
-            const confirmPassword =
-                document.getElementById('confirmPassword').value;
-
-            if (password !== confirmPassword) {
-                showMessage('Your passwords do not match.', 'error');
-                return;
-            }
-
             showMessage(
-                'Registration interface is ready. Account creation will be enabled when Firebase is connected.',
+                'The registration interface is ready. Account creation will be activated when Firebase is connected.',
                 'success'
             );
         }
@@ -524,11 +465,12 @@
             event.preventDefault();
 
             showMessage(
-                'Login interface is ready. Sign-in will be enabled when Firebase is connected.',
+                'The login interface is ready. Sign-in will be activated when Firebase is connected.',
                 'success'
             );
         }
     );
+
 </script>
 
 </body>

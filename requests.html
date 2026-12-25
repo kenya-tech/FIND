@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Requests | LKC FINDER</title>
+
+  <style>
+    :root {
+      --green: #087a50;
+      --dark: #075c3e;
+      --light: #e9f7f0;
+      --navy: #142b3b;
+      --background: #f5f8f6;
+      --muted: #718078;
+      --border: #e5ece8;
+      --red: #b83232;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--background);
+      color: var(--navy);
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .brand span {
+      color: var(--navy);
+    }
+
+    header a {
+      color: var(--green);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 950px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .intro {
+      margin-bottom: 25px;
+    }
+
+    .intro h1 {
+      font-size: 29px;
+      margin-bottom: 8px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tabs button {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--navy);
+      padding: 11px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tabs button.active {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .section-heading h2 {
+      font-size: 19px;
+    }
+
+    .count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .request-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .request-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .request-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .request-card h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status {
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #fff4d9;
+      color: #8b6500;
+    }
+
+    .status.accepted {
+      background: var(--light);
+      color: var(--dark);
+    }
+
+    .status.rejected {
+      background: #fceaea;
+      color: var(--red);
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      padding: 10px 17px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .accept {
+      background: var(--green);
+      color: white;
+    }
+
+    .decline {
+      background: #fceaea;
+      color: var(--red);
+    }
+
+    .actions button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .empty {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 35px 20px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .message {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .refresh {
+      margin-top: 20px;
+      border: 1px solid var(--green);
+      background: white;
+      color: var(--green);
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media(max-width: 600px) {
+      header {
+        padding: 17px 5%;
+      }
+
+      main {
+        padding: 0 15px;
+      }
+
+      .intro h1 {
+        font-size: 25px;
+      }
+
+      .request-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">LKC <span>FINDER</span></div>
+  <a href="discover.html">← Discover Students</a>
+</header>
+
+<main>
+
+  <section class="intro">
+    <h1>My Requests</h1>
+    <p>Manage the connections you're interested in and the people who have reached out to you.</p>
+  </section>
+
+  <div class="tabs">
+    <button class="active" data-tab="incoming">Incoming Requests</button>
+    <button data-tab="outgoing">Sent Requests</button>
+  </div>
+
+  <div class="section-heading">
+    <h2 id="sectionTitle">Incoming Requests</h2>
+    <span class="count" id="requestCount">Loading...</span>
+  </div>
+
+  <section class="request-list" id="requestList">
+    <div class="empty">Loading your requests...</div>
+  </section>
+
+  <button class="refresh" id="refreshButton">Refresh Requests</button>
+
+  <p class="message" id="pageMessage"></p>
+
+</main>
+
+<footer>
+  LKC FINDER · Discover your connection.
+</footer>
+
+<script type="module">
+
+  import { auth, db } from "./js/firebase.js";
+
+  import {
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    query,
+    where,
+    updateDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+  const requestList = document.getElementById("requestList");
+  const requestCount = document.getElementById("requestCount");
+  const sectionTitle = document.getElementById("sectionTitle");
+  const pageMessage = document.getElementById("pageMessage");
+  const refreshButton = document.getElementById("refreshButton");
+
+  let currentUser = null;
+  let incomingRequests = [];
+  let outgoingRequests = [];
+  let activeTab = "incoming";
+  let loading = false;
+
+
+  function showMessage(message) {
+    requestList.innerHTML = "";
+
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = message;
+
+    requestList.appendChild(empty);
+    requestCount.textContent = "0 requests";
+  }
+
+
+  function createStatus(status) {
+    const badge = document.createElement("span");
+    badge.className = "status";
+
+    if (status === "accepted") {
+      badge.classList.add("accepted");
+    } else if (status === "rejected") {
+      badge.classList.add("rejected");
+    }
+
+    const labels = {
+      pending: "PENDING",
+      accepted: "ACCEPTED",
+      rejected: "DECLINED"
+    };
+
+    badge.textContent = labels[status] || status.toUpperCase();
+
+    return badge;
+  }
+
+
+  function createRequestCard(request, direction) {
+
+    const card = document.createElement("article");
+    card.className = "request-card";
+
+    const top = document.createElement("div");
+    top.className = "request-top";
+
+    const details = document.createElement("div");
+
+    const name = document.createElement("h3");
+    name.textContent = request.otherName || "Student";
+
+    const meta = document.createElement("p");
+    meta.className = "meta";
+
+    meta.textContent =
+      `${request.connectionType} connection · ${
+        direction === "incoming" ? "Sent you a request" : "You sent a request"
+      }`;
+
+    details.append(name, meta);
+
+    top.append(details, createStatus(request.status));
+
+    card.appendChild(top);
+
+    if (direction === "incoming" && request.status === "pending") {
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const acceptButton = document.createElement("button");
+      acceptButton.className = "accept";
+      acceptButton.textContent = "Accept";
+
+      const declineButton = document.createElement("button");
+      declineButton.className = "decline";
+      declineButton.textContent = "Decline";
+
+      const feedback = document.createElement("p");
+      feedback.className = "message";
+
+      async function respond(newStatus, button) {
+
+        acceptButton.disabled = true;
+        declineButton.disabled = true;
+        feedback.textContent = "Updating request...";
+
+        try {
+
+          await updateDoc(
+            doc(db, "connectionRequests", request.id),
+            {
+              status: newStatus,
+              updatedAt: serverTimestamp()
+            }
+          );
+
+          feedback.textContent =
+            newStatus === "accepted"
+              ? "Connection request accepted."
+              : "Connection request declined.";
+
+          await loadRequests();
+
+        } catch (error) {
+
+          console.error("Request response error:", error);
+
+          feedback.textContent =
+            "We couldn't update this request. Please refresh and try again.";
+
+          acceptButton.disabled = false;
+          declineButton.disabled = false;
+        }
+      }
+
+      acceptButton.addEventListener("click", () => {
+        respond("accepted", acceptButton);
+      });
+
+      declineButton.addEventListener("click", () => {
+        respond("rejected", declineButton);
+      });
+
+      actions.append(acceptButton, declineButton);
+      card.append(actions, feedback);
+    }
+
+    if (direction === "outgoing" && request.status === "pending") {
+      const note = document.createElement("p");
+      note.className = "message";
+      note.textContent = "Waiting for the other student to respond.";
+      card.appendChild(note);
+    }
+
+    if (request.status === "accepted") {
+      const note = document.createElement("p");
+      note.className = "message";
+      note.textContent =
+        "This connection has been accepted. Private messaging will be introduced in a later stage.";
+      card.appendChild(note);
+    }
+
+    if (request.status === "rejected") {
+      const note = document.createElement("p");
+      note.className = "message";
+      note.textContent =
+        "This request was declined.";
+      card.appendChild(note);
+    }
+
+    return card;
+  }
+
+
+  function renderRequests() {
+
+    requestList.innerHTML = "";
+    pageMessage.textContent = "";
+
+    const requests =
+      activeTab === "incoming"
+        ? incomingRequests
+        : outgoingRequests;
+
+    sectionTitle.textContent =
+      activeTab === "incoming"
+        ? "Incoming Requests"
+        : "Sent Requests";
+
+    requestCount.textContent =
+      requests.length +
+      (requests.length === 1 ? " request" : " requests");
+
+    if (requests.length === 0) {
+      showMessage(
+        activeTab === "incoming"
+          ? "You don't have any incoming requests yet."
+          : "You haven't sent any connection requests yet."
+      );
+      return;
+    }
+
+    requests.forEach(request => {
+      requestList.appendChild(
+        createRequestCard(request, activeTab)
+      );
+    });
+  }
+
+
+  async function loadRequests() {
+
+    if (!currentUser || loading) return;
+
+    loading = true;
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
+
+    requestList.innerHTML = "";
+
+    const loadingBox = document.createElement("div");
+    loadingBox.className = "empty";
+    loadingBox.textContent = "Loading your requests...";
+    requestList.appendChild(loadingBox);
+
+    try {
+
+      // Firestore rules require each query to filter by the user
+      // who is allowed to read the request.
+
+      const incomingQuery = query(
+        collection(db, "connectionRequests"),
+        where("receiverId", "==", currentUser.uid)
+      );
+
+      const outgoingQuery = query(
+        collection(db, "connectionRequests"),
+        where("senderId", "==", currentUser.uid)
+      );
+
+      const [incomingSnapshot, outgoingSnapshot] =
+        await Promise.all([
+          getDocs(incomingQuery),
+          getDocs(outgoingQuery)
+        ]);
+
+      incomingRequests = await Promise.all(
+        incomingSnapshot.docs.map(async item => {
+
+          const data = item.data();
+
+          let otherName = "Student";
+
+          try {
+            const profile = await getDoc(
+              doc(db, "profiles", data.senderId)
+            );
+
+            if (profile.exists()) {
+              otherName =
+                profile.data().displayName || "Student";
+            }
+          } catch (error) {
+            console.error("Could not load sender profile:", error);
+          }
+
+          return {
+            ...data,
+            id: item.id,
+            otherName
+          };
+
+        })
+      );
+
+      outgoingRequests = await Promise.all(
+        outgoingSnapshot.docs.map(async item => {
+
+          const data = item.data();
+
+          let otherName = "Student";
+
+          try {
+            const profile = await getDoc(
+              doc(db, "profiles", data.receiverId)
+            );
+
+            if (profile.exists()) {
+              otherName =
+                profile.data().displayName || "Student";
+            }
+          } catch (error) {
+            console.error("Could not load recipient profile:", error);
+          }
+
+          return {
+            ...data,
+            id: item.id,
+            otherName
+          };
+
+        })
+      );
+
+      incomingRequests.sort((a, b) =>
+        (b.createdAt?.seconds || 0) -
+        (a.createdAt?.seconds || 0)
+      );
+
+      outgoingRequests.sort((a, b) =>
+        (b.createdAt?.seconds || 0) -
+        (a.createdAt?.seconds || 0)
+      );
+
+      renderRequests();
+
+    } catch (error) {
+
+      console.error("Loading requests error:", error);
+
+      showMessage(
+        "We couldn't load your requests. Check your internet connection and Firestore rules."
+      );
+
+    } finally {
+
+      loading = false;
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Refresh Requests";
+
+    }
+  }
+
+
+  document.querySelectorAll(".tabs button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      activeTab = button.dataset.tab;
+
+      document.querySelectorAll(".tabs button").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      renderRequests();
+
+    });
+
+  });
+
+
+  refreshButton.addEventListener("click", loadRequests);
+
+
+  onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    currentUser = user;
+
+    try {
+
+      const accountSnapshot = await getDoc(
+        doc(db, "users", user.uid)
+      );
+
+      if (!accountSnapshot.exists()) {
+        showMessage("Your account could not be found.");
+        return;
+      }
+
+      const account = accountSnapshot.data();
+
+      if (
+        account.status !== "approved" ||
+        account.verified !== true
+      ) {
+        showMessage("Your account is awaiting approval.");
+        return;
+      }
+
+      await loadRequests();
+
+    } catch (error) {
+
+      console.error("Account verification error:", error);
+
+      showMessage(
+        "We couldn't verify your account. Please try again."
+      );
+
+    }
+
+  });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101713">
+
+    <title>Account | LKC FINDER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            background: #f4f7f5;
+            color: #17251e;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .visual {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 55px;
+            color: white;
+            background:
+                linear-gradient(
+                    to top,
+                    rgba(5, 20, 13, 0.85),
+                    rgba(5, 20, 13, 0.08)
+                ),
+                url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .visual h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: 0.04em;
+        }
+
+        .visual p {
+            margin-top: 15px;
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.88);
+        }
+
+        .form-side {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 25px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .back {
+            display: inline-block;
+            text-decoration: none;
+            color: #176b45;
+            font-weight: 700;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            color: #176b45;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+
+        .heading {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 25px;
+        }
+
+        .subheading {
+            color: #77847c;
+            margin-top: 8px;
+            margin-bottom: 25px;
+            font-size: 0.94rem;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #e9efeb;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            border: none;
+            background: transparent;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #77847c;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: white;
+            color: #176b45;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .form {
+            display: none;
+        }
+
+        .form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.87rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            background: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            color: #17251e;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #176b45;
+            box-shadow: 0 0 0 3px rgba(23,107,69,0.09);
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .show-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #176b45;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .submit {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background: #176b45;
+            color: white;
+            padding: 16px;
+            margin-top: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit:hover {
+            background: #104d31;
+            transform: translateY(-2px);
+        }
+
+        .notice {
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: #7b8980;
+            margin-top: 18px;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .message.error {
+            display: block;
+            background: #fff0f0;
+            color: #a12d2d;
+        }
+
+        .message.success {
+            display: block;
+            background: #eaf7ef;
+            color: #176b45;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media(max-width: 850px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .visual {
+                min-height: 230px;
+                padding: 30px;
+            }
+
+            .visual h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-side {
+                padding: 35px 22px;
+            }
+
+            .back {
+                margin-bottom: 25px;
+            }
+        }
+
+        @media(max-width: 400px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="visual">
+        <div>
+            <h1>Find your<br>people.</h1>
+            <p>Your campus. Your interests. Your connections.</p>
+        </div>
+    </section>
+
+    <section class="form-side">
+        <div class="form-container">
+
+            <a href="index.html" class="back">← Back</a>
+
+            <div class="brand">LKC FINDER</div>
+
+            <h2 class="heading" id="heading">Create account</h2>
+            <p class="subheading" id="subheading">
+                Start discovering meaningful connections.
+            </p>
+
+            <div class="tabs">
+                <button class="tab active" id="registerTab" type="button"
+                    onclick="showForm('register')">Register</button>
+
+                <button class="tab" id="loginTab" type="button"
+                    onclick="showForm('login')">Login</button>
+            </div>
+
+            <div id="message" class="message" role="status"></div>
+
+            <!-- REGISTRATION FORM -->
+            <form class="form active" id="registerForm">
+
+                <div class="field">
+                    <label for="fullName">Full name</label>
+                    <input type="text" id="fullName"
+                        placeholder="Enter your full name" required>
+                </div>
+
+                <div class="field">
+                    <label for="regNumber">University registration number</label>
+                    <input type="text" id="regNumber"
+                        placeholder="e.g. BCOM/1234/2023" required>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email"
+                        placeholder="Enter your email address" required>
+                </div>
+
+                <div class="two-columns">
+
+                    <div class="field">
+                        <label for="year">Year of study</label>
+                        <select id="year" required>
+                            <option value="">Select year</option>
+                            <option>Year 1</option>
+                            <option>Year 2</option>
+                            <option>Year 3</option>
+                            <option>Year 4</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="course">Course</label>
+                        <select id="course" required>
+                            <option value="">Select course</option>
+                            <option>Bachelor of Commerce</option>
+                            <option>Project Planning and Management</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label for="registerPassword">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="registerPassword"
+                            placeholder="Create a password"
+                            minlength="8" required>
+                        <button class="show-password" type="button"
+                            onclick="togglePassword('registerPassword', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="confirmPassword"
+                            placeholder="Repeat your password"
+                            minlength="8" required>
+                        <button class="show-password" type="button"
+                            onclick="togglePassword('confirmPassword', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit">
+                    CREATE ACCOUNT →
+                </button>
+
+                <p class="notice">
+                    By creating an account, you agree to use LKC FINDER
+                    respectfully and responsibly. Account verification
+                    will be part of the registration process.
+                </p>
+
+            </form>
+
+            <!-- LOGIN FORM -->
+            <form class="form" id="loginForm">
+
+                <div class="field">
+                    <label for="loginEmail">Email address</label>
+                    <input type="email" id="loginEmail"
+                        placeholder="Enter your email address" required>
+                </div>
+
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="loginPassword"
+                            placeholder="Enter your password" required>
+                        <button class="show-password" type="button"
+                            onclick="togglePassword('loginPassword', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit">
+                    LOGIN →
+                </button>
+
+                <p class="notice">
+                    Keep your account credentials private.
+                </p>
+
+            </form>
+
+        </div>
+    </section>
+
+</div>
+
+<script>
+    function showForm(type) {
+
+        const registerForm = document.getElementById('registerForm');
+        const loginForm = document.getElementById('loginForm');
+
+        const registerTab = document.getElementById('registerTab');
+        const loginTab = document.getElementById('loginTab');
+
+        const heading = document.getElementById('heading');
+        const subheading = document.getElementById('subheading');
+
+        document.getElementById('message').className = 'message';
+        document.getElementById('message').textContent = '';
+
+        if (type === 'register') {
+
+            registerForm.classList.add('active');
+            loginForm.classList.remove('active');
+
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+
+            heading.textContent = 'Create account';
+            subheading.textContent =
+                'Start discovering meaningful connections.';
+
+        } else {
+
+            loginForm.classList.add('active');
+            registerForm.classList.remove('active');
+
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+
+            heading.textContent = 'Welcome back';
+            subheading.textContent =
+                'Sign in to continue discovering.';
+
+        }
+    }
+
+    function togglePassword(id, button) {
+
+        const input = document.getElementById(id);
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            button.textContent = 'Hide';
+        } else {
+            input.type = 'password';
+            button.textContent = 'Show';
+        }
+    }
+
+    function showMessage(text, type) {
+
+        const message = document.getElementById('message');
+
+        message.textContent = text;
+        message.className = 'message ' + type;
+    }
+
+    document.getElementById('registerForm').addEventListener(
+        'submit', function(event) {
+
+            event.preventDefault();
+
+            const password =
+                document.getElementById('registerPassword').value;
+
+            const confirmPassword =
+                document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showMessage('Your passwords do not match.', 'error');
+                return;
+            }
+
+            showMessage(
+                'Registration interface is ready. Account creation will be enabled when Firebase is connected.',
+                'success'
+            );
+        }
+    );
+
+    document.getElementById('loginForm').addEventListener(
+        'submit', function(event) {
+
+            event.preventDefault();
+
+            showMessage(
+                'Login interface is ready. Sign-in will be enabled when Firebase is connected.',
+                'success'
+            );
+        }
+    );
+</script>
+
+</body>
+</html>

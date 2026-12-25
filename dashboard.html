@@ -13,7 +13,6 @@
       --light-green: #e9f7f0;
       --navy: #142b3b;
       --background: #f5f8f6;
-      --white: #ffffff;
       --muted: #718078;
       --border: #e5ece8;
     }
@@ -50,12 +49,6 @@
 
     .brand span {
       color: var(--navy);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 18px;
     }
 
     .header-right button {
@@ -99,6 +92,7 @@
       top: -110px;
       box-shadow: 0 0 0 25px rgba(255,255,255,0.04),
                   0 0 0 55px rgba(255,255,255,0.03);
+      pointer-events: none;
     }
 
     .welcome small {
@@ -192,12 +186,15 @@
     }
 
     .discovery-card {
+      display: block;
       background: white;
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 23px;
       transition: 0.2s ease;
       cursor: pointer;
+      text-decoration: none;
+      color: inherit;
     }
 
     .discovery-card:hover {
@@ -355,15 +352,16 @@
       </div>
 
       <section class="profile-card">
+
         <div class="profile-info">
           <h3 id="displayName">Student</h3>
           <p id="courseYear">Loading profile...</p>
           <p id="bio"></p>
-
           <div class="profile-tags" id="profileTags"></div>
         </div>
 
         <a href="profile.html" class="edit-btn">Edit profile</a>
+
       </section>
 
       <div class="section-heading">
@@ -373,33 +371,45 @@
 
       <section class="discovery-grid">
 
-        <article class="discovery-card" data-feature="education">
+        <a href="discover.html?type=Education"
+           class="discovery-card">
+
           <div class="card-icon">📚</div>
           <h3>Education</h3>
           <p>Find classmates, revision partners and students with similar academic interests.</p>
           <div class="card-bottom">Explore education →</div>
-        </article>
 
-        <article class="discovery-card" data-feature="friendship">
+        </a>
+
+        <a href="discover.html?type=Friendship"
+           class="discovery-card">
+
           <div class="card-icon">🤝</div>
           <h3>Friendship</h3>
           <p>Meet new people, build friendships and connect through shared interests.</p>
           <div class="card-bottom">Explore friendship →</div>
-        </article>
 
-        <article class="discovery-card" data-feature="relationship">
+        </a>
+
+        <a href="discover.html?type=Relationship"
+           class="discovery-card">
+
           <div class="card-icon">💚</div>
           <h3>Relationships</h3>
           <p>Explore meaningful romantic connections in a separate, age-restricted space.</p>
           <div class="card-bottom">Explore relationships →</div>
-        </article>
 
-        <article class="discovery-card" data-feature="professional">
+        </a>
+
+        <a href="discover.html?type=Professional"
+           class="discovery-card">
+
           <div class="card-icon">💼</div>
           <h3>Professional</h3>
           <p>Connect with aspiring entrepreneurs, business-minded students and future professionals.</p>
           <div class="card-bottom">Explore professional →</div>
-        </article>
+
+        </a>
 
       </section>
 
@@ -420,6 +430,7 @@
   </div>
 
   <script type="module">
+
     import { auth, db } from "./js/firebase.js";
 
     import {
@@ -437,6 +448,7 @@
     const dashboard = document.getElementById("dashboard");
     const errorBox = document.getElementById("error");
     const errorMessage = document.getElementById("errorMessage");
+
 
     function showError(message) {
       loading.style.display = "none";
@@ -466,7 +478,10 @@
 
         const userData = userSnapshot.data();
 
-        if (userData.status !== "approved" || userData.verified !== true) {
+        if (
+          userData.status !== "approved" ||
+          userData.verified !== true
+        ) {
           showError("Your account is awaiting approval. Please check back later.");
           return;
         }
@@ -482,13 +497,13 @@
         const profile = profileSnapshot.data();
 
         document.getElementById("welcomeName").textContent =
-          profile.displayName.split(" ")[0];
+          (profile.displayName || "Student").split(" ")[0];
 
         document.getElementById("displayName").textContent =
-          profile.displayName;
+          profile.displayName || "Student";
 
         document.getElementById("courseYear").textContent =
-          `${profile.course} · ${profile.year}`;
+          `${profile.course || "Course not specified"} · ${profile.year || "Year not specified"}`;
 
         document.getElementById("bio").textContent =
           profile.bio || "No bio added yet.";
@@ -498,43 +513,46 @@
         tags.innerHTML = "";
 
         (profile.connectionTypes || []).forEach(type => {
+
           const tag = document.createElement("span");
+
           tag.className = "tag";
           tag.textContent = type;
+
           tags.appendChild(tag);
+
         });
 
         loading.style.display = "none";
         dashboard.style.display = "block";
 
       } catch (error) {
-        console.error(error);
-        showError("Something went wrong while loading your profile. Please try again.");
+
+        console.error("Dashboard error:", error);
+
+        showError(
+          "Something went wrong while loading your profile. Please try again."
+        );
+
       }
 
     });
 
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+
       try {
+
         await signOut(auth);
         window.location.href = "auth.html";
+
       } catch (error) {
+
+        console.error(error);
         alert("Unable to log out. Please try again.");
+
       }
-    });
 
-
-    document.querySelectorAll(".discovery-card").forEach(card => {
-      card.addEventListener("click", () => {
-        const feature = card.dataset.feature;
-
-        if (feature === "relationship") {
-          alert("Relationship discovery will be available after age verification and safety features are implemented.");
-        } else {
-          alert("The " + feature + " discovery section is coming next. Your profile is ready!");
-        }
-      });
     });
 
   </script>

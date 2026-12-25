@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Students | LKC FINDER</title>
+
+  <style>
+    :root {
+      --green: #087a50;
+      --dark: #075c3e;
+      --light: #e9f7f0;
+      --navy: #142b3b;
+      --background: #f5f8f6;
+      --muted: #718078;
+      --border: #e5ece8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--background);
+      color: var(--navy);
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .brand span {
+      color: var(--navy);
+    }
+
+    .back {
+      color: var(--green);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .intro {
+      margin-bottom: 25px;
+    }
+
+    .intro h1 {
+      font-size: 29px;
+      margin-bottom: 9px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .filters button {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--navy);
+      border-radius: 30px;
+      padding: 10px 17px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .filters button.active {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    .search {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      outline: none;
+      font-size: 14px;
+      margin-bottom: 25px;
+      background: white;
+    }
+
+    .search:focus {
+      border-color: var(--green);
+    }
+
+    .results-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 17px;
+      gap: 10px;
+    }
+
+    .results-heading h2 {
+      font-size: 19px;
+    }
+
+    #resultCount {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 17px;
+    }
+
+    .student-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+    }
+
+    .student-card h3 {
+      font-size: 18px;
+      margin-bottom: 7px;
+    }
+
+    .student-meta {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 13px;
+    }
+
+    .student-bio {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      background: var(--light);
+      color: var(--dark);
+      padding: 6px 9px;
+      font-size: 11px;
+      border-radius: 20px;
+    }
+
+    .connection-label {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .empty {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 35px 20px;
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.7;
+      grid-column: 1 / -1;
+    }
+
+    .notice {
+      background: #eef4f8;
+      border: 1px solid #dce8ef;
+      padding: 16px;
+      border-radius: 12px;
+      color: #355267;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 25px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 40px 15px;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 17px 5%;
+      }
+
+      main {
+        margin-top: 25px;
+        padding: 0 15px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .intro h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">LKC <span>FINDER</span></div>
+    <a href="dashboard.html" class="back">← Dashboard</a>
+  </header>
+
+  <main>
+
+    <section class="intro">
+      <h1>Discover your connections.</h1>
+      <p>Meet students at Lower Kabete Campus who share your interests and connection goals.</p>
+    </section>
+
+    <div class="filters">
+      <button data-type="all">Everyone</button>
+      <button data-type="Education">Education</button>
+      <button data-type="Friendship">Friendship</button>
+      <button data-type="Professional">Professional</button>
+      <button data-type="Relationship">Relationships 🔒</button>
+    </div>
+
+    <input
+      type="search"
+      id="searchInput"
+      class="search"
+      placeholder="Search by name, course or interest..."
+    >
+
+    <div class="results-heading">
+      <h2 id="sectionTitle">Students</h2>
+      <span id="resultCount">Loading...</span>
+    </div>
+
+    <section class="grid" id="studentGrid">
+      <div class="empty">Finding students...</div>
+    </section>
+
+    <div class="notice">
+      <strong>🔒 Your privacy matters.</strong>
+      This directory does not display registration numbers, phone numbers or email addresses.
+      Connection requests and private messaging will be introduced in the next stage.
+    </div>
+
+  </main>
+
+  <footer>
+    LKC FINDER · Discover your connection.
+  </footer>
+
+  <script type="module">
+    import { auth, db } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      collection,
+      doc,
+      getDoc,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+    const grid = document.getElementById("studentGrid");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+    const sectionTitle = document.getElementById("sectionTitle");
+
+    let students = [];
+    let selectedType = "all";
+
+
+    function showMessage(message) {
+      grid.innerHTML = "";
+
+      const box = document.createElement("div");
+      box.className = "empty";
+      box.textContent = message;
+
+      grid.appendChild(box);
+      resultCount.textContent = "0 students";
+    }
+
+
+    function makeTag(text) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = text;
+      return tag;
+    }
+
+
+    function createStudentCard(student) {
+      const card = document.createElement("article");
+      card.className = "student-card";
+
+      const name = document.createElement("h3");
+      name.textContent = student.displayName || "Student";
+
+      const meta = document.createElement("div");
+      meta.className = "student-meta";
+      meta.textContent =
+        `${student.course || "Course not specified"} · ${student.year || "Year not specified"}`;
+
+      const bio = document.createElement("p");
+      bio.className = "student-bio";
+      bio.textContent = student.bio || "This student hasn't added a bio yet.";
+
+      const tags = document.createElement("div");
+      tags.className = "tags";
+
+      (student.interests || []).forEach(interest => {
+        tags.appendChild(makeTag(interest));
+      });
+
+      const connection = document.createElement("div");
+      connection.className = "connection-label";
+      connection.textContent =
+        "Open to: " + (student.connectionTypes || []).join(", ");
+
+      card.append(name, meta, bio, tags, connection);
+
+      return card;
+    }
+
+
+    function renderStudents() {
+      const search = searchInput.value.trim().toLowerCase();
+
+      grid.innerHTML = "";
+
+      if (selectedType === "Relationship") {
+        sectionTitle.textContent = "Relationships";
+        showMessage(
+          "Relationship discovery is not available yet. We will activate it after age verification and additional safety measures are implemented."
+        );
+        return;
+      }
+
+      let filtered = students.filter(student => {
+        const types = student.connectionTypes || [];
+
+        const matchesType =
+          selectedType === "all" || types.includes(selectedType);
+
+        const searchable = [
+          student.displayName,
+          student.course,
+          student.year,
+          student.bio,
+          ...(student.interests || [])
+        ].join(" ").toLowerCase();
+
+        return matchesType && searchable.includes(search);
+      });
+
+      sectionTitle.textContent =
+        selectedType === "all" ? "All students" : selectedType + " connections";
+
+      resultCount.textContent =
+        filtered.length + (filtered.length === 1 ? " student" : " students");
+
+      if (filtered.length === 0) {
+        showMessage("No students found for this search. Try another category or search term.");
+        return;
+      }
+
+      filtered.forEach(student => {
+        grid.appendChild(createStudentCard(student));
+      });
+    }
+
+
+    document.querySelectorAll(".filters button").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedType = button.dataset.type;
+
+        document.querySelectorAll(".filters button").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        renderStudents();
+      });
+    });
+
+
+    searchInput.addEventListener("input", renderStudents);
+
+
+    // Load the category selected from the dashboard URL.
+    const params = new URLSearchParams(window.location.search);
+    const requestedType = params.get("type");
+
+    const allowedTypes = [
+      "all",
+      "Education",
+      "Friendship",
+      "Professional",
+      "Relationship"
+    ];
+
+    if (allowedTypes.includes(requestedType)) {
+      selectedType = requestedType;
+    }
+
+    document.querySelectorAll(".filters button").forEach(button => {
+      if (button.dataset.type === selectedType) {
+        button.classList.add("active");
+      }
+    });
+
+
+    onAuthStateChanged(auth, async user => {
+
+      if (!user) {
+        window.location.href = "auth.html";
+        return;
+      }
+
+      try {
+        const accountRef = doc(db, "users", user.uid);
+        const accountSnapshot = await getDoc(accountRef);
+
+        if (!accountSnapshot.exists()) {
+          showMessage("Your account could not be found.");
+          return;
+        }
+
+        const account = accountSnapshot.data();
+
+        if (account.status !== "approved" || account.verified !== true) {
+          showMessage("Your account is awaiting approval.");
+          return;
+        }
+
+        const ownProfile = await getDoc(doc(db, "profiles", user.uid));
+
+        if (!ownProfile.exists()) {
+          window.location.href = "profile.html";
+          return;
+        }
+
+        const snapshot = await getDocs(collection(db, "profiles"));
+
+        students = snapshot.docs
+          .filter(item => item.id !== user.uid)
+          .map(item => item.data());
+
+        renderStudents();
+
+      } catch (error) {
+        console.error("Discovery error:", error);
+        showMessage(
+          "We couldn't load students. Please check your internet connection and Firestore rules."
+        );
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

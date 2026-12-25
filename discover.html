@@ -194,6 +194,19 @@
       line-height: 1.7;
     }
 
+    .connection-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--light);
+      color: var(--dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .request-area {
       margin-top: 15px;
       display: flex;
@@ -398,6 +411,7 @@
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = text;
+
     return tag;
   }
 
@@ -432,7 +446,25 @@
     connection.textContent =
       "Open to: " + (student.connectionTypes || []).join(", ");
 
-    card.append(name, meta, bio, tags, connection);
+    const connectionCount = document.createElement("div");
+    connectionCount.className = "connection-count";
+
+    const count = Math.max(
+      0,
+      Number(student.connectionCount || 0)
+    );
+
+    connectionCount.textContent =
+      `${count} accepted connection${count === 1 ? "" : "s"}`;
+
+    card.append(
+      name,
+      meta,
+      bio,
+      tags,
+      connection,
+      connectionCount
+    );
 
     const commonTypes = allowedTypes.filter(type =>
       (ownProfile.connectionTypes || []).includes(type) &&
@@ -443,6 +475,7 @@
     requestArea.className = "request-area";
 
     if (commonTypes.length === 0) {
+
       const note = document.createElement("p");
       note.className = "request-message";
       note.textContent =
@@ -736,7 +769,10 @@
         .filter(item => item.id !== user.uid)
         .map(item => ({
           ...item.data(),
-          uid: item.id
+          uid: item.id,
+          connectionCount: Number(
+            item.data().connectionCount || 0
+          )
         }));
 
       renderStudents();
@@ -757,4 +793,3 @@
 
 </body>
 </html>
-v

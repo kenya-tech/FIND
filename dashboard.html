@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LKC FINDER | Dashboard</title>
+
+  <style>
+    :root {
+      --green: #087a50;
+      --dark-green: #075c3e;
+      --light-green: #e9f7f0;
+      --navy: #142b3b;
+      --background: #f5f8f6;
+      --white: #ffffff;
+      --muted: #718078;
+      --border: #e5ece8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--background);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    header {
+      height: 72px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7%;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -0.7px;
+    }
+
+    .brand span {
+      color: var(--navy);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .header-right button {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .header-right button:hover {
+      background: var(--light-green);
+    }
+
+    main {
+      max-width: 1150px;
+      margin: 35px auto;
+      padding: 0 22px;
+    }
+
+    .welcome {
+      background: linear-gradient(120deg, #087a50, #075c3e);
+      color: white;
+      border-radius: 20px;
+      padding: 35px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      right: -65px;
+      top: -110px;
+      box-shadow: 0 0 0 25px rgba(255,255,255,0.04),
+                  0 0 0 55px rgba(255,255,255,0.03);
+    }
+
+    .welcome small {
+      opacity: 0.85;
+      font-size: 13px;
+    }
+
+    .welcome h1 {
+      margin: 12px 0 8px;
+      font-size: 30px;
+    }
+
+    .welcome p {
+      opacity: 0.9;
+      font-size: 15px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 32px 0 16px;
+    }
+
+    .section-heading h2 {
+      font-size: 20px;
+    }
+
+    .section-heading p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .profile-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 23px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile-info h3 {
+      font-size: 18px;
+      margin-bottom: 7px;
+    }
+
+    .profile-info p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--light-green);
+      color: var(--dark-green);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 20px;
+    }
+
+    .edit-btn {
+      background: white;
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 11px 17px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .edit-btn:hover {
+      background: var(--light-green);
+    }
+
+    .discovery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 17px;
+    }
+
+    .discovery-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 23px;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .discovery-card:hover {
+      border-color: #8bc9a9;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(10, 65, 42, 0.06);
+    }
+
+    .card-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 12px;
+      background: var(--light-green);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      margin-bottom: 15px;
+    }
+
+    .discovery-card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .discovery-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .card-bottom {
+      margin-top: 17px;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .notice {
+      margin-top: 28px;
+      background: #eef4f8;
+      border: 1px solid #dce8ef;
+      border-radius: 13px;
+      padding: 18px;
+      color: #355267;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 35px 15px;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 100px 20px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    #error {
+      display: none;
+      text-align: center;
+      padding: 80px 20px;
+    }
+
+    #error p {
+      color: var(--muted);
+      margin: 12px 0;
+    }
+
+    #error a {
+      color: var(--green);
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 0 5%;
+        height: 65px;
+      }
+
+      .brand {
+        font-size: 18px;
+      }
+
+      main {
+        margin-top: 20px;
+        padding: 0 15px;
+      }
+
+      .welcome {
+        padding: 27px 22px;
+      }
+
+      .welcome h1 {
+        font-size: 24px;
+      }
+
+      .discovery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loading">Loading your LKC FINDER dashboard...</div>
+
+  <div id="error">
+    <h2>We couldn't open your dashboard.</h2>
+    <p id="errorMessage">Please sign in again.</p>
+    <a href="auth.html">Return to login</a>
+  </div>
+
+  <div id="dashboard" style="display:none;">
+
+    <header>
+      <div class="brand">LKC <span>FINDER</span></div>
+
+      <div class="header-right">
+        <button id="logoutBtn">Log out ↗</button>
+      </div>
+    </header>
+
+    <main>
+
+      <section class="welcome">
+        <small>LOWER KABETE CAMPUS</small>
+        <h1>Welcome, <span id="welcomeName">Student</span> 👋</h1>
+        <p>Discover your connection. Your campus community starts here.</p>
+      </section>
+
+      <div class="section-heading">
+        <h2>Your profile</h2>
+        <p>Your campus identity on LKC FINDER</p>
+      </div>
+
+      <section class="profile-card">
+        <div class="profile-info">
+          <h3 id="displayName">Student</h3>
+          <p id="courseYear">Loading profile...</p>
+          <p id="bio"></p>
+
+          <div class="profile-tags" id="profileTags"></div>
+        </div>
+
+        <a href="profile.html" class="edit-btn">Edit profile</a>
+      </section>
+
+      <div class="section-heading">
+        <h2>Discover connections</h2>
+        <p>Choose the kind of connection you're looking for.</p>
+      </div>
+
+      <section class="discovery-grid">
+
+        <article class="discovery-card" data-feature="education">
+          <div class="card-icon">📚</div>
+          <h3>Education</h3>
+          <p>Find classmates, revision partners and students with similar academic interests.</p>
+          <div class="card-bottom">Explore education →</div>
+        </article>
+
+        <article class="discovery-card" data-feature="friendship">
+          <div class="card-icon">🤝</div>
+          <h3>Friendship</h3>
+          <p>Meet new people, build friendships and connect through shared interests.</p>
+          <div class="card-bottom">Explore friendship →</div>
+        </article>
+
+        <article class="discovery-card" data-feature="relationship">
+          <div class="card-icon">💚</div>
+          <h3>Relationships</h3>
+          <p>Explore meaningful romantic connections in a separate, age-restricted space.</p>
+          <div class="card-bottom">Explore relationships →</div>
+        </article>
+
+        <article class="discovery-card" data-feature="professional">
+          <div class="card-icon">💼</div>
+          <h3>Professional</h3>
+          <p>Connect with aspiring entrepreneurs, business-minded students and future professionals.</p>
+          <div class="card-bottom">Explore professional →</div>
+        </article>
+
+      </section>
+
+      <div class="notice">
+        <strong>🔒 Your privacy matters</strong>
+        Your personal contact details are not displayed publicly.
+        Connection requests and private conversations will be built around mutual consent.
+      </div>
+
+    </main>
+
+    <footer>
+      LKC FINDER · Lower Kabete Campus
+      <br><br>
+      Discover your connection.
+    </footer>
+
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+    const loading = document.getElementById("loading");
+    const dashboard = document.getElementById("dashboard");
+    const errorBox = document.getElementById("error");
+    const errorMessage = document.getElementById("errorMessage");
+
+    function showError(message) {
+      loading.style.display = "none";
+      dashboard.style.display = "none";
+      errorBox.style.display = "block";
+      errorMessage.textContent = message;
+    }
+
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (!user) {
+        window.location.href = "auth.html";
+        return;
+      }
+
+      try {
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnapshot = await getDoc(userRef);
+
+        if (!userSnapshot.exists()) {
+          await signOut(auth);
+          showError("Your account could not be found. Please register again.");
+          return;
+        }
+
+        const userData = userSnapshot.data();
+
+        if (userData.status !== "approved" || userData.verified !== true) {
+          showError("Your account is awaiting approval. Please check back later.");
+          return;
+        }
+
+        const profileRef = doc(db, "profiles", user.uid);
+        const profileSnapshot = await getDoc(profileRef);
+
+        if (!profileSnapshot.exists()) {
+          window.location.href = "profile.html";
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        document.getElementById("welcomeName").textContent =
+          profile.displayName.split(" ")[0];
+
+        document.getElementById("displayName").textContent =
+          profile.displayName;
+
+        document.getElementById("courseYear").textContent =
+          `${profile.course} · ${profile.year}`;
+
+        document.getElementById("bio").textContent =
+          profile.bio || "No bio added yet.";
+
+        const tags = document.getElementById("profileTags");
+
+        tags.innerHTML = "";
+
+        (profile.connectionTypes || []).forEach(type => {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = type;
+          tags.appendChild(tag);
+        });
+
+        loading.style.display = "none";
+        dashboard.style.display = "block";
+
+      } catch (error) {
+        console.error(error);
+        showError("Something went wrong while loading your profile. Please try again.");
+      }
+
+    });
+
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "auth.html";
+      } catch (error) {
+        alert("Unable to log out. Please try again.");
+      }
+    });
+
+
+    document.querySelectorAll(".discovery-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const feature = card.dataset.feature;
+
+        if (feature === "relationship") {
+          alert("Relationship discovery will be available after age verification and safety features are implemented.");
+        } else {
+          alert("The " + feature + " discovery section is coming next. Your profile is ready!");
+        }
+      });
+    });
+
+  </script>
+
+</body>
+</html>

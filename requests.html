@@ -302,6 +302,7 @@
   <nav>
     <a href="discover.html">Discover</a>
     <a href="dashboard.html">Dashboard</a>
+    <a href="messages.html">Messages</a>
   </nav>
 </header>
 
@@ -574,7 +575,6 @@
 
     return await runTransaction(db, async transaction => {
 
-      // Read the connection request.
       const requestSnapshot = await transaction.get(requestRef);
 
       if (!requestSnapshot.exists()) {
@@ -610,16 +610,13 @@
         pairId
       );
 
-      // Check whether this connection already exists.
       const pairSnapshot = await transaction.get(pairRef);
 
-      // Accept the request.
       transaction.update(requestRef, {
         status: "accepted",
         updatedAt: serverTimestamp()
       });
 
-      // Create the connection pair only once.
       if (!pairSnapshot.exists()) {
 
         transaction.set(pairRef, {
@@ -830,7 +827,6 @@
         ...item.data()
       }));
 
-      // Combine both directions and remove duplicate requests.
       const allRequests = new Map();
 
       [...incomingRequests, ...outgoingRequests].forEach(request => {
@@ -933,9 +929,6 @@
         return;
 
       }
-
-      // No manual approval or verification check.
-      // An existing account document is enough to continue.
 
       await loadRequests();
 

@@ -452,6 +452,8 @@
           <span id="notificationBadge" class="notification-badge"></span>
         </a>
 
+        <a href="messages.html" class="header-link">Messages</a>
+
         <button id="logoutBtn" class="logout-btn">Log out ↗</button>
       </div>
     </header>
@@ -692,9 +694,6 @@
 
       try {
 
-        // Check that the user's account document exists.
-        // No manual approval or verification check is required.
-
         const userRef = doc(db, "users", user.uid);
         const userSnapshot = await getDoc(userRef);
 
@@ -704,8 +703,6 @@
           );
           return;
         }
-
-        // Load the student's profile.
 
         const profileRef = doc(db, "profiles", user.uid);
         const profileSnapshot = await getDoc(profileRef);
@@ -744,12 +741,8 @@
 
         });
 
-        // Display the dashboard.
-
         loading.style.display = "none";
         dashboard.style.display = "block";
-
-        // Load connection statistics.
 
         await loadConnectionStats(user.uid);
 

@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages | LKC FINDER</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f3f7f4;
+  color: #17251e;
+  min-height: 100vh;
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid #e5ece7;
+  padding: 17px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  color: #176b45;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #526158;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+nav a:hover,
+nav a.active {
+  color: #176b45;
+}
+
+.page {
+  max-width: 1150px;
+  margin: 35px auto;
+  padding: 0 18px;
+}
+
+.heading {
+  margin-bottom: 22px;
+}
+
+.heading h1 {
+  font-size: 28px;
+  margin-bottom: 7px;
+}
+
+.heading p {
+  color: #77847c;
+  font-size: 14px;
+}
+
+.messaging {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  background: white;
+  border: 1px solid #e4ebe6;
+  border-radius: 16px;
+  min-height: 650px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(0,0,0,.04);
+}
+
+.sidebar {
+  border-right: 1px solid #e8eee9;
+  min-width: 0;
+}
+
+.sidebar-title {
+  padding: 22px;
+  border-bottom: 1px solid #edf1ee;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#contactList {
+  max-height: 580px;
+  overflow-y: auto;
+}
+
+.contact {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #f0f3f1;
+  background: white;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contact:hover,
+.contact.selected {
+  background: #eef7f1;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #e4f1e8;
+  color: #176b45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.contact-info {
+  min-width: 0;
+}
+
+.contact-name {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.contact-subtitle {
+  color: #849087;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 650px;
+}
+
+.chat-header {
+  padding: 19px 22px;
+  border-bottom: 1px solid #edf1ee;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-header h2 {
+  font-size: 16px;
+}
+
+.chat-header p {
+  color: #849087;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+#messagesList {
+  flex: 1;
+  min-height: 350px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fbfdfb;
+}
+
+.empty {
+  color: #849087;
+  text-align: center;
+  padding: 35px 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: #176b45;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.bubble.theirs {
+  align-self: flex-start;
+  background: #eaf0ec;
+  color: #17251e;
+  border-bottom-left-radius: 4px;
+}
+
+.message-time {
+  display: block;
+  font-size: 10px;
+  opacity: .7;
+  margin-top: 5px;
+  text-align: right;
+}
+
+.composer {
+  padding: 17px;
+  border-top: 1px solid #edf1ee;
+  display: flex;
+  gap: 10px;
+  background: white;
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #dce5df;
+  border-radius: 25px;
+  padding: 13px 17px;
+  font: inherit;
+  outline: none;
+}
+
+.composer input:focus {
+  border-color: #176b45;
+}
+
+.composer button {
+  border: 0;
+  border-radius: 25px;
+  padding: 0 22px;
+  background: #176b45;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.composer button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.status {
+  padding: 12px 18px;
+  font-size: 13px;
+  color: #77847c;
+  line-height: 1.5;
+}
+
+.status.error {
+  color: #a12d2d;
+  background: #fff0f0;
+}
+
+.status.success {
+  color: #176b45;
+  background: #eaf7ef;
+}
+
+@media(max-width:750px) {
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .messaging {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #e8eee9;
+  }
+
+  #contactList {
+    max-height: 220px;
+  }
+
+  .chat {
+    min-height: 520px;
+  }
+
+  #messagesList {
+    min-height: 300px;
+  }
+}
+
+@media(max-width:480px) {
+  .page {
+    margin-top: 24px;
+  }
+
+  .heading h1 {
+    font-size: 24px;
+  }
+
+  .composer {
+    padding: 12px;
+  }
+
+  .composer button {
+    padding: 0 16px;
+  }
+
+  .bubble {
+    max-width: 88%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">LKC FINDER</div>
+
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="discover.html">Discover</a>
+    <a href="requests.html">Requests</a>
+    <a href="messages.html" class="active">Messages</a>
+  </nav>
+</header>
+
+<main class="page">
+
+  <div class="heading">
+    <h1>Your messages</h1>
+    <p>Private conversations with students you've connected with.</p>
+  </div>
+
+  <div class="messaging">
+
+    <aside class="sidebar">
+      <div class="sidebar-title">Your connections</div>
+      <div id="contactList">
+        <div class="empty">Loading your connections...</div>
+      </div>
+    </aside>
+
+    <section class="chat">
+
+      <div class="chat-header">
+        <div class="avatar" id="chatAvatar">?</div>
+        <div>
+          <h2 id="chatName">Choose a connection</h2>
+          <p id="chatSubtitle">Your private conversations appear here.</p>
+        </div>
+      </div>
+
+      <div id="messagesList">
+        <div class="empty">
+          Select a connected student to open your conversation.
+        </div>
+      </div>
+
+      <form class="composer" id="messageForm">
+        <input
+          type="text"
+          id="messageInput"
+          maxlength="2000"
+          placeholder="Write a message..."
+          autocomplete="off"
+          disabled
+          required
+        >
+        <button type="submit" id="sendButton" disabled>Send</button>
+      </form>
+
+      <div id="status" class="status" role="status"></div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<script type="module">
+
+import { auth, db } from "./js/firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  addDoc,
+  serverTimestamp,
+  onSnapshot,
+  limit
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+const contactList = document.getElementById("contactList");
+const messagesList = document.getElementById("messagesList");
+const messageForm = document.getElementById("messageForm");
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const statusBox = document.getElementById("status");
+
+const chatName = document.getElementById("chatName");
+const chatSubtitle = document.getElementById("chatSubtitle");
+const chatAvatar = document.getElementById("chatAvatar");
+
+let currentUser = null;
+let activeConversation = null;
+let stopMessagesListener = null;
+let contacts = [];
+let sending = false;
+
+
+function showStatus(text, type = "") {
+  statusBox.textContent = text;
+  statusBox.className = "status " + type;
+}
+
+
+function makePairId(uid1, uid2) {
+  return [uid1, uid2].sort().join("_");
+}
+
+
+function initials(name) {
+  return (name || "Student")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0] || "")
+    .join("")
+    .toUpperCase();
+}
+
+
+function formatTime(timestamp) {
+  if (!timestamp || !timestamp.toDate) return "Sending...";
+
+  return timestamp.toDate().toLocaleString([], {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
+}
+
+
+function escapeText(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+// Load accepted requests and find each connected student's profile.
+async function loadConnections() {
+
+  contactList.innerHTML =
+    '<div class="empty">Loading your connections...</div>';
+
+  try {
+
+    const sentQuery = query(
+      collection(db, "connectionRequests"),
+      where("senderId", "==", currentUser.uid),
+      where("status", "==", "accepted"),
+      limit(100)
+    );
+
+    const receivedQuery = query(
+      collection(db, "connectionRequests"),
+      where("receiverId", "==", currentUser.uid),
+      where("status", "==", "accepted"),
+      limit(100)
+    );
+
+    const [sentSnapshot, receivedSnapshot] = await Promise.all([
+      getDocs(sentQuery),
+      getDocs(receivedQuery)
+    ]);
+
+    const partnerIds = new Set();
+
+    sentSnapshot.forEach(item => {
+      const data = item.data();
+      if (data.receiverId) partnerIds.add(data.receiverId);
+    });
+
+    receivedSnapshot.forEach(item => {
+      const data = item.data();
+      if (data.senderId) partnerIds.add(data.senderId);
+    });
+
+    const loadedContacts = await Promise.all(
+      [...partnerIds].map(async partnerId => {
+
+        const profileSnapshot = await getDoc(
+          doc(db, "profiles", partnerId)
+        );
+
+        if (!profileSnapshot.exists()) return null;
+
+        const profile = profileSnapshot.data();
+
+        return {
+          uid: partnerId,
+          name: profile.displayName || "LKC FINDER student",
+          course: profile.course || "Student",
+          year: profile.year || "",
+          pairId: makePairId(currentUser.uid, partnerId)
+        };
+
+      })
+    );
+
+    contacts = loadedContacts
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    renderContacts();
+
+    if (contacts.length === 0) {
+      contactList.innerHTML = `
+        <div class="empty">
+          You don't have any accepted connections yet.
+          <br><br>
+          Visit Discover to connect with other students.
+        </div>
+      `;
+    }
+
+  } catch (error) {
+
+    console.error("Connection loading error:", error);
+
+    contactList.innerHTML = `
+      <div class="empty">
+        We couldn't load your connections.
+        Please refresh the page and try again.
+      </div>
+    `;
+
+  }
+
+}
+
+
+function renderContacts() {
+
+  contactList.innerHTML = "";
+
+  contacts.forEach(contact => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "contact";
+
+    button.dataset.uid = contact.uid;
+
+    button.innerHTML = `
+      <div class="avatar">${escapeText(initials(contact.name))}</div>
+      <div class="contact-info">
+        <div class="contact-name">${escapeText(contact.name)}</div>
+        <div class="contact-subtitle">
+          ${escapeText(contact.course)} ${escapeText(contact.year)}
+        </div>
+      </div>
+    `;
+
+    button.addEventListener("click", () => {
+      openConversation(contact);
+    });
+
+    contactList.appendChild(button);
+
+  });
+
+}
+
+
+function markSelectedContact(uid) {
+
+  document.querySelectorAll(".contact").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.uid === uid
+    );
+  });
+
+}
+
+
+// Open a conversation and listen for new messages.
+async function openConversation(contact) {
+
+  if (stopMessagesListener) {
+    stopMessagesListener();
+    stopMessagesListener = null;
+  }
+
+  activeConversation = contact;
+
+  markSelectedContact(contact.uid);
+
+  chatName.textContent = contact.name;
+  chatSubtitle.textContent =
+    `${contact.course}${contact.year ? " • " + contact.year : ""}`;
+
+  chatAvatar.textContent = initials(contact.name);
+
+  messagesList.innerHTML =
+    '<div class="empty">Loading conversation...</div>';
+
+  messageInput.disabled = false;
+  sendButton.disabled = false;
+
+  showStatus("");
+
+  try {
+
+    // Confirm the accepted connection pair exists.
+    const pairSnapshot = await getDoc(
+      doc(db, "connectionPairs", contact.pairId)
+    );
+
+    if (!pairSnapshot.exists()) {
+
+      messagesList.innerHTML = `
+        <div class="empty">
+          This connection could not be verified.
+          You cannot message this student yet.
+        </div>
+      `;
+
+      messageInput.disabled = true;
+      sendButton.disabled = true;
+      activeConversation = null;
+      return;
+
+    }
+
+    const pairData = pairSnapshot.data();
+
+    if (
+      !Array.isArray(pairData.userIds) ||
+      !pairData.userIds.includes(currentUser.uid) ||
+      !pairData.userIds.includes(contact.uid)
+    ) {
+
+      messagesList.innerHTML = `
+        <div class="empty">
+          You are not a participant in this conversation.
+        </div>
+      `;
+
+      messageInput.disabled = true;
+      sendButton.disabled = true;
+      activeConversation = null;
+      return;
+
+    }
+
+
+    const messagesQuery = query(
+      collection(
+        db,
+        "connectionPairs",
+        contact.pairId,
+        "messages"
+      ),
+      orderBy("createdAt", "asc"),
+      limit(200)
+    );
+
+
+    stopMessagesListener = onSnapshot(
+      messagesQuery,
+
+      snapshot => {
+
+        messagesList.innerHTML = "";
+
+        if (snapshot.empty) {
+
+          messagesList.innerHTML = `
+            <div class="empty">
+              No messages yet.
+              <br>
+              Say hello and start the conversation.
+            </div>
+          `;
+
+          return;
+
+        }
+
+        snapshot.forEach(messageDocument => {
+
+          const data = messageDocument.data();
+
+          const ownMessage =
+            data.senderId === currentUser.uid;
+
+          const bubble = document.createElement("div");
+
+          bubble.className =
+            "bubble " + (ownMessage ? "mine" : "theirs");
+
+          const text = document.createElement("div");
+          text.textContent = data.text || "";
+
+          const time = document.createElement("span");
+          time.className = "message-time";
+          time.textContent = formatTime(data.createdAt);
+
+          bubble.appendChild(text);
+          bubble.appendChild(time);
+
+          messagesList.appendChild(bubble);
+
+        });
+
+        messagesList.scrollTop = messagesList.scrollHeight;
+
+      },
+
+      error => {
+
+        console.error("Message listener error:", error);
+
+        showStatus(
+          "Unable to load messages. Check your Firestore messaging rules.",
+          "error"
+        );
+
+      }
+
+    );
+
+  } catch (error) {
+
+    console.error("Conversation error:", error);
+
+    messagesList.innerHTML = `
+      <div class="empty">
+        We couldn't open this conversation.
+        Please try again.
+      </div>
+    `;
+
+    showStatus(
+      "Unable to open conversation. Check your Firestore permissions.",
+      "error"
+    );
+
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+
+  }
+
+}
+
+
+// Send a message.
+messageForm.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!currentUser || !activeConversation || sending) return;
+
+  const text = messageInput.value.trim();
+
+  if (!text) return;
+
+  if (text.length > 2000) {
+    showStatus("Messages cannot exceed 2,000 characters.", "error");
+    return;
+  }
+
+  sending = true;
+  sendButton.disabled = true;
+
+  try {
+
+    const pairId = activeConversation.pairId;
+
+    // Verify the pair again immediately before sending.
+    const pairSnapshot = await getDoc(
+      doc(db, "connectionPairs", pairId)
+    );
+
+    if (!pairSnapshot.exists()) {
+      throw new Error("This connection no longer exists.");
+    }
+
+    const pairData = pairSnapshot.data();
+
+    if (
+      !Array.isArray(pairData.userIds) ||
+      !pairData.userIds.includes(currentUser.uid) ||
+      !pairData.userIds.includes(activeConversation.uid)
+    ) {
+      throw new Error("You are not allowed to message this student.");
+    }
+
+    await addDoc(
+      collection(db, "connectionPairs", pairId, "messages"),
+      {
+        senderId: currentUser.uid,
+        text,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    messageInput.value = "";
+    showStatus("");
+
+  } catch (error) {
+
+    console.error("Send message error:", error);
+
+    showStatus(
+      error.message || "Message could not be sent. Please try again.",
+      "error"
+    );
+
+  } finally {
+
+    sending = false;
+    sendButton.disabled = !activeConversation;
+
+  }
+
+});
+
+
+// Authentication.
+onAuthStateChanged(auth, async user => {
+
+  if (!user) {
+    window.location.href = "auth.html";
+    return;
+  }
+
+  currentUser = user;
+
+  try {
+
+    const accountSnapshot = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (
+      !accountSnapshot.exists() ||
+      accountSnapshot.data().status !== "approved" ||
+      accountSnapshot.data().verified !== true
+    ) {
+
+      showStatus(
+        "Your account must be approved to use messaging.",
+        "error"
+      );
+
+      contactList.innerHTML =
+        '<div class="empty">Messaging is unavailable until your account is approved.</div>';
+
+      return;
+
+    }
+
+    await loadConnections();
+
+  } catch (error) {
+
+    console.error(error);
+
+    showStatus(
+      "Unable to verify your account. Please refresh and try again.",
+      "error"
+    );
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

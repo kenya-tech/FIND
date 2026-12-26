@@ -4,41 +4,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f8f6">
 <title>Relationship Compatibility | LKC FINDER</title>
+
 <style>
-:root{--green:#087a50;--dark:#075c3e;--light:#e9f7f0;--navy:#142b3b;--bg:#f5f8f6;--muted:#718078;--border:#e5ece8}
+:root {
+  --green:#087a50;
+  --dark:#075c3e;
+  --light:#e9f7f0;
+  --navy:#142b3b;
+  --bg:#f5f8f6;
+  --muted:#718078;
+  --border:#e5ece8;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--navy)}
-header{background:#fff;border-bottom:1px solid var(--border);padding:17px 7%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:800;color:var(--green)}.brand span{color:var(--navy)}
-nav{display:flex;gap:17px;flex-wrap:wrap}nav a{color:var(--green);text-decoration:none;font-size:14px;font-weight:700}
+header{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:17px 7%;display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap
+}
+.brand{font-size:21px;font-weight:800;color:var(--green)}
+.brand span{color:var(--navy)}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:var(--green);text-decoration:none;font-size:14px;font-weight:700}
 main{max-width:950px;margin:32px auto;padding:0 18px}
-.hero{margin-bottom:22px}.hero h1{font-size:29px;margin-bottom:9px}.hero p{color:var(--muted);line-height:1.6;font-size:14px}
-.panel{background:#fff;border:1px solid var(--border);border-radius:15px;padding:24px;margin-bottom:20px}
-.panel h2{font-size:19px;margin-bottom:8px}.hint{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
-.field{margin:17px 0}.field label,.question-title{display:block;font-weight:700;font-size:14px;margin-bottom:9px}
-select{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;background:#fff;font:inherit;color:var(--navy)}
+.hero{margin-bottom:22px}
+.hero h1{font-size:29px;margin-bottom:9px}
+.hero p{color:var(--muted);line-height:1.6;font-size:14px}
+.panel{
+  background:#fff;border:1px solid var(--border);
+  border-radius:15px;padding:24px;margin-bottom:20px
+}
+.panel h2{font-size:19px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.field{margin:17px 0}
+.field label,.question-title{display:block;font-weight:700;font-size:14px;margin-bottom:9px}
+select{
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:9px;background:#fff;font:inherit;color:var(--navy)
+}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.choice{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--border);border-radius:9px;padding:12px;font-size:13px;line-height:1.45;cursor:pointer}
+.choice{
+  display:flex;align-items:flex-start;gap:9px;
+  border:1px solid var(--border);border-radius:9px;
+  padding:12px;font-size:13px;line-height:1.45;cursor:pointer
+}
 .choice input{accent-color:var(--green);margin-top:2px}
-.question{padding:15px 0;border-top:1px solid var(--border)}.question:first-of-type{border-top:0}
-button{border:0;border-radius:9px;padding:13px 17px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
-button:hover{background:var(--dark)}button:disabled{opacity:.6;cursor:wait}
-.secondary{background:var(--navy)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.message{display:none;margin-top:14px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
-.message.error{display:block;background:#fff0f0;color:#a12d2d}.message.success{display:block;background:#eaf7ef;color:var(--dark)}
-.toggleline{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin-top:14px}.toggleline input{accent-color:var(--green);margin-top:3px}
-.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.match{border:1px solid var(--border);border-radius:12px;padding:17px}.match h3{font-size:17px;margin-bottom:6px}.meta{font-size:12px;color:var(--muted);margin-bottom:12px}
-.score{display:inline-block;background:var(--light);color:var(--dark);font-weight:800;padding:7px 10px;border-radius:20px;font-size:13px;margin-bottom:10px}
-.match p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px}.match button{width:100%;padding:11px}
-.empty{background:#fff;border:1px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;grid-column:1/-1}
-.privacy{background:#eef4f8;border:1px solid #dce8ef;border-radius:11px;padding:14px;color:#355267;font-size:12px;line-height:1.6;margin-top:16px}
+.question{padding:15px 0;border-top:1px solid var(--border)}
+.question:first-of-type{border-top:0}
+button{
+  border:0;border-radius:9px;padding:13px 17px;
+  background:var(--green);color:#fff;font-weight:700;cursor:pointer
+}
+button:hover{background:var(--dark)}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.message{
+  display:none;margin-top:14px;padding:12px;
+  border-radius:8px;font-size:13px;line-height:1.5
+}
+.message.error{display:block;background:#fff0f0;color:#a12d2d}
+.message.success{display:block;background:#eaf7ef;color:var(--dark)}
+.toggleline{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:13px;line-height:1.5;margin-top:14px
+}
+.toggleline input{accent-color:var(--green);margin-top:3px}
+.results{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;margin-top:16px
+}
+.match{border:1px solid var(--border);border-radius:12px;padding:17px}
+.match h3{font-size:17px;margin-bottom:6px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.score{
+  display:inline-block;background:var(--light);color:var(--dark);
+  font-weight:800;padding:7px 10px;border-radius:20px;
+  font-size:13px;margin-bottom:10px
+}
+.match p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.match button{width:100%;padding:11px}
+.empty{
+  background:#fff;border:1px dashed var(--border);
+  border-radius:12px;padding:24px;text-align:center;
+  color:var(--muted);font-size:14px;line-height:1.6;grid-column:1/-1
+}
+.privacy{
+  background:#eef4f8;border:1px solid #dce8ef;
+  border-radius:11px;padding:14px;color:#355267;
+  font-size:12px;line-height:1.6;margin-top:16px
+}
+.score-details{
+  border-top:1px solid var(--border);
+  padding-top:10px;margin-top:8px
+}
+.score-details p{margin-bottom:7px}
 footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
-@media(max-width:650px){header{padding:16px 5%}main{margin-top:24px}.panel{padding:18px}.choices,.results{grid-template-columns:1fr}.hero h1{font-size:25px}}
+@media(max-width:650px){
+  header{padding:16px 5%}
+  main{margin-top:24px}
+  .panel{padding:18px}
+  .choices,.results{grid-template-columns:1fr}
+  .hero h1{font-size:25px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="brand">LKC <span>FINDER</span></div>
   <nav>
@@ -48,16 +123,27 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
     <a href="dashboard.html">Dashboard</a>
   </nav>
 </header>
+
 <main>
+
   <section class="hero">
     <h1>Relationship compatibility</h1>
-    <p>Meet other adult students who are open to a relationship. Share what matters to you and explore how your preferences align.</p>
+    <p>
+      Meet other adult students who are open to a relationship.
+      Explore shared values, relationship intentions and personal preferences.
+    </p>
   </section>
 
   <section class="panel">
+
     <h2>Your relationship preferences</h2>
-    <p class="hint">This section is optional. Your answers are used to calculate compatibility and are not displayed as a public answer sheet.</p>
+    <p class="hint">
+      This section is optional. Your answers help calculate compatibility
+      and are not displayed as a public answer sheet.
+    </p>
+
     <form id="relationshipForm">
+
       <div class="field">
         <label for="intent">What are you open to?</label>
         <select id="intent" required>
@@ -77,6 +163,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
           <label class="choice"><input type="radio" name="communication" value="quality"> Meaningful conversations, even if less frequent</label>
         </div>
       </div>
+
       <div class="question">
         <span class="question-title">2. What matters most in a relationship?</span>
         <div class="choices">
@@ -86,6 +173,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
           <label class="choice"><input type="radio" name="values" value="respect"> Respect, loyalty and emotional safety</label>
         </div>
       </div>
+
       <div class="question">
         <span class="question-title">3. What kind of lifestyle suits you best?</span>
         <div class="choices">
@@ -94,6 +182,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
           <label class="choice"><input type="radio" name="lifestyle" value="mixed"> A mix of social time and quiet time</label>
         </div>
       </div>
+
       <div class="question">
         <span class="question-title">4. What best describes your current priorities?</span>
         <div class="choices">
@@ -102,6 +191,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
           <label class="choice"><input type="radio" name="priorities" value="connection"> Making time and space for a meaningful connection</label>
         </div>
       </div>
+
       <div class="question">
         <span class="question-title">5. How do you prefer to spend quality time?</span>
         <div class="choices">
@@ -111,166 +201,816 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
           <label class="choice"><input type="radio" name="qualityTime" value="variety"> A variety of all these</label>
         </div>
       </div>
-      <label class="toggleline"><input type="checkbox" id="adultConfirm" required> I confirm that I am 18 years old or above and I want to opt in to relationship discovery.</label>
-      <label class="toggleline"><input type="checkbox" id="visibility"> Make my profile visible in relationship discovery. I can turn this off later.</label>
-      <div class="actions"><button type="submit" id="saveButton">Save preferences & find matches</button><button type="button" class="secondary" id="hideButton">Turn off relationship discovery</button></div>
+
+      <label class="toggleline">
+        <input type="checkbox" id="adultConfirm" required>
+        I confirm that I am 18 years old or above and want to opt in to relationship discovery.
+      </label>
+
+      <label class="toggleline">
+        <input type="checkbox" id="visibility">
+        Make my profile visible in relationship discovery. I can turn this off later.
+      </label>
+
+      <div class="actions">
+        <button type="submit" id="saveButton">Save preferences & find matches</button>
+        <button type="button" class="secondary" id="hideButton">Turn off relationship discovery</button>
+      </div>
+
       <div id="formMessage" class="message" role="status"></div>
+
     </form>
-    <div class="privacy"><strong>Your privacy:</strong> Only your normal profile details and compatibility percentage appear in results. Individual questionnaire answers are not shown. You can opt out by turning off visibility. This is self-confirmed age eligibility, not formal identity or age verification.</div>
+
+    <div class="privacy">
+      <strong>Your privacy:</strong>
+      Only your normal profile details and compatibility percentage appear in results.
+      Individual questionnaire answers are not shown.
+      You can opt out by turning off visibility.
+      Age eligibility is self-confirmed, not formally verified.
+    </div>
+
   </section>
 
   <section class="panel">
+
     <h2>People you may be compatible with</h2>
-    <p class="hint">Scores are based only on questions answered by both people. A higher score means more answers align; it is not a guarantee of relationship success.</p>
-    <div id="matches" class="results"><div class="empty">Save your preferences and opt in to see compatible students.</div></div>
+
+    <p class="hint">
+      Your compatibility score combines relationship intentions (20%)
+      and questionnaire answers (80%). It indicates alignment, not a
+      guarantee of relationship success.
+    </p>
+
+    <div id="matches" class="results">
+      <div class="empty">
+        Save your preferences and opt in to see compatible students.
+      </div>
+    </div>
+
   </section>
+
 </main>
+
 <footer>LKC FINDER · Discover your connection.</footer>
 
 <script type="module">
+
 import { auth, db } from "./js/firebase.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { collection, doc, getDoc, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 const form = document.getElementById("relationshipForm");
 const message = document.getElementById("formMessage");
 const matchesBox = document.getElementById("matches");
 const saveButton = document.getElementById("saveButton");
+
 let currentUser = null;
 let ownProfile = null;
 
-const fields = ["communication","values","lifestyle","priorities","qualityTime"];
+const fields = [
+  "communication",
+  "values",
+  "lifestyle",
+  "priorities",
+  "qualityTime"
+];
 
-function showMessage(text,type){message.textContent=text;message.className="message "+type;}
-function getAnswers(){const answers={};for(const field of fields){const selected=document.querySelector('input[name="'+field+'"]:checked');if(selected)answers[field]=selected.value;}return answers;}
-function fillAnswers(answers={}){for(const field of fields){const input=document.querySelector('input[name="'+field+'"][value="'+answers[field]+'"]');if(input)input.checked=true;}}
-function scoreCompatibility(a,b){
-  let shared=0,matched=0;
-  for(const field of fields){if(a[field] && b[field]){shared++;if(a[field]===b[field])matched++;}}
-  if(shared<3)return null;
-  return Math.round((matched/shared)*100);
+
+// RELATIONSHIP INTENTION COMPATIBILITY
+// Scores range from 0 to 100.
+// The matrix is symmetrical.
+
+const intentCompatibility = {
+  serious: {
+    serious: 100,
+    getting_to_know: 80,
+    friendship_first: 35,
+    unsure: 60
+  },
+
+  getting_to_know: {
+    serious: 80,
+    getting_to_know: 100,
+    friendship_first: 75,
+    unsure: 85
+  },
+
+  friendship_first: {
+    serious: 35,
+    getting_to_know: 75,
+    friendship_first: 100,
+    unsure: 75
+  },
+
+  unsure: {
+    serious: 60,
+    getting_to_know: 85,
+    friendship_first: 75,
+    unsure: 100
+  }
+};
+
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
 }
 
-async function loadMatches(){
-  if(!currentUser || !ownProfile?.relationshipProfile?.visible){
-    matchesBox.innerHTML='<div class="empty">Turn on relationship discovery and save your preferences to see matches.</div>';
+
+function getAnswers() {
+  const answers = {};
+
+  for (const field of fields) {
+    const selected = document.querySelector(
+      'input[name="' + field + '"]:checked'
+    );
+
+    if (selected) {
+      answers[field] = selected.value;
+    }
+  }
+
+  return answers;
+}
+
+
+function fillAnswers(answers = {}) {
+  for (const field of fields) {
+    const value = answers[field];
+
+    if (!value) continue;
+
+    const input = document.querySelector(
+      'input[name="' + field + '"][value="' + value + '"]'
+    );
+
+    if (input) input.checked = true;
+  }
+}
+
+
+// CALCULATE QUESTIONNAIRE COMPATIBILITY
+
+function calculateQuestionScore(a, b) {
+
+  let shared = 0;
+  let matched = 0;
+
+  for (const field of fields) {
+
+    if (a[field] && b[field]) {
+
+      shared++;
+
+      if (a[field] === b[field]) {
+        matched++;
+      }
+
+    }
+
+  }
+
+  if (shared < 3) {
+    return null;
+  }
+
+  return {
+    score: Math.round((matched / shared) * 100),
+    shared,
+    matched
+  };
+
+}
+
+
+// CALCULATE THE COMBINED SCORE
+
+function calculateCompatibility(myRelationship, theirRelationship) {
+
+  const myIntent = myRelationship.intent;
+  const theirIntent = theirRelationship.intent;
+
+  const intentScore =
+    intentCompatibility[myIntent]?.[theirIntent];
+
+  if (intentScore === undefined) {
+    return null;
+  }
+
+  const questionResult = calculateQuestionScore(
+    myRelationship.answers || {},
+    theirRelationship.answers || {}
+  );
+
+  if (!questionResult) {
+    return null;
+  }
+
+  const combinedScore = Math.round(
+    (questionScoreWeight() * questionResult.score) +
+    (intentScoreWeight() * intentScore)
+  );
+
+  return {
+    score: combinedScore,
+    intentScore,
+    questionScore: questionResult.score,
+    shared: questionResult.shared,
+    matched: questionResult.matched
+  };
+
+}
+
+
+// WEIGHTS
+
+function questionScoreWeight() {
+  return 0.80;
+}
+
+function intentScoreWeight() {
+  return 0.20;
+}
+
+
+// COMPATIBILITY EXPLANATION
+
+function getCompatibilityExplanation(result) {
+
+  let intentText = "";
+
+  if (result.intentScore >= 90) {
+    intentText = "Your relationship intentions are strongly aligned.";
+  } else if (result.intentScore >= 75) {
+    intentText = "Your relationship intentions are reasonably aligned.";
+  } else if (result.intentScore >= 60) {
+    intentText = "You have some differences in relationship expectations.";
+  } else {
+    intentText = "Your relationship intentions may differ considerably.";
+  }
+
+  let answerText = "";
+
+  if (result.questionScore >= 80) {
+    answerText = "You share many preferences.";
+  } else if (result.questionScore >= 60) {
+    answerText = "You have several preferences in common.";
+  } else if (result.questionScore >= 40) {
+    answerText = "You share some preferences, with room to learn about each other.";
+  } else {
+    answerText = "Your preferences differ in several areas.";
+  }
+
+  return intentText + " " + answerText;
+
+}
+
+
+// LOAD MATCHES
+
+async function loadMatches() {
+
+  if (!currentUser || !ownProfile?.relationshipProfile?.visible) {
+
+    matchesBox.innerHTML =
+      '<div class="empty">Turn on relationship discovery and save your preferences to see matches.</div>';
+
     return;
   }
-  matchesBox.innerHTML='<div class="empty">Finding compatible students...</div>';
-  try{
-    const snapshot=await getDocs(collection(db,"profiles"));
-    const candidates=snapshot.docs
-      .filter(item=>item.id!==currentUser.uid)
-      .map(item=>({uid:item.id,...item.data()}))
-      .filter(person=>person.relationshipProfile?.visible===true && (person.connectionTypes||[]).includes("Relationship"))
-      .map(person=>({...person,score:scoreCompatibility(ownProfile.relationshipProfile.answers||{},person.relationshipProfile.answers||{})}))
-      .filter(person=>person.score!==null)
-      .sort((a,b)=>b.score-a.score);
-    matchesBox.innerHTML="";
-    if(!candidates.length){
-      matchesBox.innerHTML='<div class="empty">No compatible profiles are available yet. Check back as more students opt in and complete the questionnaire.</div>';
+
+  matchesBox.innerHTML =
+    '<div class="empty">Finding compatible students...</div>';
+
+  try {
+
+    const snapshot = await getDocs(collection(db, "profiles"));
+
+    const candidates = snapshot.docs
+
+      .filter(item => item.id !== currentUser.uid)
+
+      .map(item => ({
+        uid: item.id,
+        ...item.data()
+      }))
+
+      .filter(person =>
+        person.relationshipProfile?.visible === true &&
+        person.relationshipProfile?.adultConfirmed === true &&
+        (person.connectionTypes || []).includes("Relationship")
+      )
+
+      .map(person => {
+
+        const compatibility = calculateCompatibility(
+          ownProfile.relationshipProfile,
+          person.relationshipProfile
+        );
+
+        return {
+          ...person,
+          compatibility
+        };
+
+      })
+
+      .filter(person => person.compatibility !== null)
+
+      .sort((a, b) =>
+        b.compatibility.score - a.compatibility.score
+      );
+
+
+    matchesBox.innerHTML = "";
+
+    if (!candidates.length) {
+
+      matchesBox.innerHTML =
+        '<div class="empty">No compatible profiles are available yet. Check back as more students opt in and complete the questionnaire.</div>';
+
       return;
     }
-    for(const person of candidates){
-      const card=document.createElement("article");card.className="match";
-      const title=document.createElement("h3");title.textContent=person.displayName||"LKC FINDER student";
-      const meta=document.createElement("div");meta.className="meta";meta.textContent=(person.course||"Course not specified")+" · "+(person.year||"Year not specified");
-      const score=document.createElement("div");score.className="score";score.textContent=person.score+"% compatibility";
-      const desc=document.createElement("p");desc.textContent=person.bio||"This student hasn't added a bio yet.";
-      const btn=document.createElement("button");btn.textContent="Send relationship request";
-      btn.addEventListener("click",async()=>{
-        btn.disabled=true;btn.textContent="Sending...";
-        try{
-          const requestId=currentUser.uid+"_"+person.uid+"_Relationship";
-          const requestRef=doc(db,"connectionRequests",requestId);
-          const existing=await getDoc(requestRef);
-          if(existing.exists()){
-            const status=existing.data().status;
-            btn.textContent=status==="accepted"?"Already connected":status==="pending"?"Request already sent":"Request already exists";
+
+
+    for (const person of candidates) {
+
+      const card = document.createElement("article");
+      card.className = "match";
+
+      const title = document.createElement("h3");
+      title.textContent = person.displayName || "LKC FINDER student";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent =
+        (person.course || "Course not specified") +
+        " · " +
+        (person.year || "Year not specified");
+
+      const score = document.createElement("div");
+      score.className = "score";
+      score.textContent =
+        person.compatibility.score + "% compatibility";
+
+      const explanation = document.createElement("p");
+      explanation.textContent =
+        getCompatibilityExplanation(person.compatibility);
+
+      const details = document.createElement("div");
+      details.className = "score-details";
+
+      const intentDetail = document.createElement("p");
+      intentDetail.textContent =
+        "Intent alignment: " +
+        person.compatibility.intentScore +
+        "% (20% weight)";
+
+      const answerDetail = document.createElement("p");
+      answerDetail.textContent =
+        "Shared preferences: " +
+        person.compatibility.matched +
+        " of " +
+        person.compatibility.shared +
+        " aligned (80% weight)";
+
+      details.append(intentDetail, answerDetail);
+
+      const bio = document.createElement("p");
+      bio.textContent =
+        person.bio || "This student hasn't added a bio yet.";
+
+      const button = document.createElement("button");
+      button.textContent = "Send relationship request";
+
+
+      button.addEventListener("click", async () => {
+
+        button.disabled = true;
+        button.textContent = "Checking request...";
+
+        try {
+
+          const outgoingId =
+            currentUser.uid + "_" + person.uid + "_Relationship";
+
+          const incomingId =
+            person.uid + "_" + currentUser.uid + "_Relationship";
+
+          const outgoingRef = doc(
+            db,
+            "connectionRequests",
+            outgoingId
+          );
+
+          const incomingRef = doc(
+            db,
+            "connectionRequests",
+            incomingId
+          );
+
+          const [outgoingSnap, incomingSnap] = await Promise.all([
+            getDoc(outgoingRef),
+            getDoc(incomingRef)
+          ]);
+
+
+          // A request already exists in the outgoing direction.
+
+          if (outgoingSnap.exists()) {
+
+            const status = outgoingSnap.data().status;
+
+            if (status === "accepted") {
+              button.textContent = "Already connected";
+              return;
+            }
+
+            if (status === "pending") {
+              button.textContent = "Request already sent";
+              return;
+            }
+
+            if (status === "rejected") {
+
+              await setDoc(outgoingRef, {
+                senderId: currentUser.uid,
+                receiverId: person.uid,
+                connectionType: "Relationship",
+                status: "pending",
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              });
+
+              button.textContent = "Request sent again";
+              return;
+
+            }
+
+            button.textContent = "Request already exists";
             return;
+
           }
-          await setDoc(requestRef,{
-            senderId:currentUser.uid,
-            receiverId:person.uid,
-            connectionType:"Relationship",
-            status:"pending",
-            createdAt:serverTimestamp(),
-            updatedAt:serverTimestamp()
+
+
+          // Check whether the other person already sent a request.
+
+          if (incomingSnap.exists()) {
+
+            const incomingStatus = incomingSnap.data().status;
+
+            if (incomingStatus === "accepted") {
+              button.textContent = "Already connected";
+              return;
+            }
+
+            if (incomingStatus === "pending") {
+              button.textContent = "Check your incoming requests";
+              return;
+            }
+
+          }
+
+
+          // Create the new request.
+
+          await setDoc(outgoingRef, {
+            senderId: currentUser.uid,
+            receiverId: person.uid,
+            connectionType: "Relationship",
+            status: "pending",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
           });
-          btn.textContent="Request sent";
-        }catch(error){
-          console.error(error);btn.disabled=false;btn.textContent="Try again";
-          alert(error.code==="permission-denied"?"Firebase denied this request. Please check your Firestore rules.":"Could not send the request. Please try again.");
+
+          button.textContent = "Request sent";
+
+
+        } catch (error) {
+
+          console.error("Relationship request error:", error);
+
+          button.disabled = false;
+          button.textContent = "Try again";
+
+          if (error.code === "permission-denied") {
+            alert(
+              "Firebase denied this request. Your Firestore security rules may need updating."
+            );
+          } else {
+            alert("Could not send the request. Please try again.");
+          }
+
         }
+
       });
-      card.append(title,meta,score,desc,btn);matchesBox.appendChild(card);
+
+
+      card.append(
+        title,
+        meta,
+        score,
+        explanation,
+        details,
+        bio,
+        button
+      );
+
+      matchesBox.appendChild(card);
+
     }
-  }catch(error){
-    console.error(error);
-    matchesBox.innerHTML='<div class="empty">Could not load matches. Please refresh and try again.</div>';
+
+  } catch (error) {
+
+    console.error("Match loading error:", error);
+
+    matchesBox.innerHTML =
+      '<div class="empty">Could not load matches. Please refresh and try again.</div>';
+
   }
+
 }
 
-onAuthStateChanged(auth,async user=>{
-  if(!user){window.location.href="auth.html";return;}
-  currentUser=user;
-  try{
-    const account=await getDoc(doc(db,"users",user.uid));
-    if(!account.exists()||account.data().status!=="approved"||account.data().verified!==true){
-      showMessage("Your account must be approved before using relationship discovery.","error");
-      saveButton.disabled=true;return;
+
+// AUTHENTICATION
+
+onAuthStateChanged(auth, async user => {
+
+  if (!user) {
+    window.location.href = "auth.html";
+    return;
+  }
+
+  currentUser = user;
+
+  try {
+
+    const account = await getDoc(
+      doc(db, "users", user.uid)
+    );
+
+    if (
+      !account.exists() ||
+      account.data().status !== "approved" ||
+      account.data().verified !== true
+    ) {
+
+      showMessage(
+        "Your account must be approved before using relationship discovery.",
+        "error"
+      );
+
+      saveButton.disabled = true;
+      return;
+
     }
-    const profileSnap=await getDoc(doc(db,"profiles",user.uid));
-    if(!profileSnap.exists()){
-      showMessage("Complete your main LKC FINDER profile first.","error");
-      saveButton.disabled=true;return;
+
+
+    const profileSnap = await getDoc(
+      doc(db, "profiles", user.uid)
+    );
+
+    if (!profileSnap.exists()) {
+
+      showMessage(
+        "Complete your main LKC FINDER profile first.",
+        "error"
+      );
+
+      saveButton.disabled = true;
+      return;
+
     }
-    ownProfile=profileSnap.data();
-    const relationship=ownProfile.relationshipProfile||{};
-    document.getElementById("intent").value=relationship.intent||"";
-    fillAnswers(relationship.answers||{});
-    document.getElementById("visibility").checked=relationship.visible===true;
-    document.getElementById("adultConfirm").checked=relationship.adultConfirmed===true;
+
+
+    ownProfile = profileSnap.data();
+
+    const relationship = ownProfile.relationshipProfile || {};
+
+    document.getElementById("intent").value =
+      relationship.intent || "";
+
+    fillAnswers(relationship.answers || {});
+
+    document.getElementById("visibility").checked =
+      relationship.visible === true;
+
+    document.getElementById("adultConfirm").checked =
+      relationship.adultConfirmed === true;
+
     await loadMatches();
-  }catch(error){console.error(error);showMessage("Unable to load your preferences. Please refresh.","error");}
+
+  } catch (error) {
+
+    console.error("Relationship profile loading error:", error);
+
+    showMessage(
+      "Unable to load your preferences. Please refresh.",
+      "error"
+    );
+
+  }
+
 });
 
-form.addEventListener("submit",async event=>{
+
+// SAVE PREFERENCES
+
+form.addEventListener("submit", async event => {
+
   event.preventDefault();
-  if(!currentUser||!ownProfile)return;
-  if(!(ownProfile.connectionTypes||[]).includes("Relationship")){
-    showMessage('First update your main profile and select "Relationship" under the connections you are looking for.',"error");return;
+
+  if (!currentUser || !ownProfile) return;
+
+
+  if (!(ownProfile.connectionTypes || []).includes("Relationship")) {
+
+    showMessage(
+      'First update your main profile and select "Relationship" under the connections you are looking for.',
+      "error"
+    );
+
+    return;
+
   }
-  if(!document.getElementById("adultConfirm").checked){
-    showMessage("You must confirm that you are 18 or above to use this feature.","error");return;
+
+
+  if (!document.getElementById("adultConfirm").checked) {
+
+    showMessage(
+      "You must confirm that you are 18 or above to use this feature.",
+      "error"
+    );
+
+    return;
+
   }
-  const intent=document.getElementById("intent").value;
-  const answers=getAnswers();
-  if(!intent){showMessage("Please select what you are open to.","error");return;}
-  if(Object.keys(answers).length<3){showMessage("Please answer at least three compatibility questions.","error");return;}
-  saveButton.disabled=true;saveButton.textContent="Saving...";
-  try{
-    const relationshipProfile={intent,answers,visible:document.getElementById("visibility").checked,adultConfirmed:true,updatedAt:serverTimestamp()};
-    await setDoc(doc(db,"profiles",currentUser.uid),{relationshipProfile,updatedAt:serverTimestamp()},{merge:true});
-    ownProfile.relationshipProfile=relationshipProfile;
-    showMessage("Your relationship preferences have been saved.","success");
+
+
+  const intent = document.getElementById("intent").value;
+  const answers = getAnswers();
+
+  if (!intent) {
+
+    showMessage(
+      "Please select what you are open to.",
+      "error"
+    );
+
+    return;
+
+  }
+
+
+  if (Object.keys(answers).length < 3) {
+
+    showMessage(
+      "Please answer at least three compatibility questions.",
+      "error"
+    );
+
+    return;
+
+  }
+
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+
+
+  try {
+
+    const relationshipProfile = {
+      intent,
+      answers,
+      visible: document.getElementById("visibility").checked,
+      adultConfirmed: true,
+      updatedAt: serverTimestamp()
+    };
+
+
+    await setDoc(
+      doc(db, "profiles", currentUser.uid),
+      {
+        relationshipProfile,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+
+    ownProfile.relationshipProfile = {
+      intent,
+      answers,
+      visible: relationshipProfile.visible,
+      adultConfirmed: true
+    };
+
+
+    showMessage(
+      "Your preferences and visibility settings have been saved.",
+      "success"
+    );
+
     await loadMatches();
-  }catch(error){console.error(error);showMessage("Could not save preferences. Check your Firestore rules and try again.","error");}
-  finally{saveButton.disabled=false;saveButton.textContent="Save preferences & find matches";}
+
+
+  } catch (error) {
+
+    console.error("Saving preferences error:", error);
+
+    showMessage(
+      "Could not save preferences. Your Firestore rules may need updating.",
+      "error"
+    );
+
+  } finally {
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Save preferences & find matches";
+
+  }
+
 });
 
-document.getElementById("hideButton").addEventListener("click",async()=>{
-  if(!currentUser||!ownProfile)return;
-  try{
-    const previous=ownProfile.relationshipProfile||{};
-    const relationshipProfile={...previous,visible:false,updatedAt:serverTimestamp()};
-    await setDoc(doc(db,"profiles",currentUser.uid),{relationshipProfile,updatedAt:serverTimestamp()},{merge:true});
-    ownProfile.relationshipProfile=relationshipProfile;
-    document.getElementById("visibility").checked=false;
-    showMessage("Relationship discovery is now turned off. Your profile will no longer appear in relationship results.","success");
+
+// TURN OFF RELATIONSHIP DISCOVERY
+
+document.getElementById("hideButton").addEventListener("click", async () => {
+
+  if (!currentUser || !ownProfile) return;
+
+  const hideButton = document.getElementById("hideButton");
+
+  hideButton.disabled = true;
+  hideButton.textContent = "Updating...";
+
+  try {
+
+    const previous = ownProfile.relationshipProfile || {};
+
+    const relationshipProfile = {
+      ...previous,
+      visible: false,
+      updatedAt: serverTimestamp()
+    };
+
+
+    await setDoc(
+      doc(db, "profiles", currentUser.uid),
+      {
+        relationshipProfile,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+
+    ownProfile.relationshipProfile = {
+      ...previous,
+      visible: false
+    };
+
+    document.getElementById("visibility").checked = false;
+
+    showMessage(
+      "Relationship discovery is now turned off. Your profile will no longer appear in relationship results.",
+      "success"
+    );
+
     await loadMatches();
-  }catch(error){console.error(error);showMessage("Could not update visibility. Please try again.","error");}
+
+
+  } catch (error) {
+
+    console.error("Visibility update error:", error);
+
+    showMessage(
+      "Could not update visibility. Please try again.",
+      "error"
+    );
+
+  } finally {
+
+    hideButton.disabled = false;
+    hideButton.textContent = "Turn off relationship discovery";
+
+  }
+
 });
+
 </script>
+
 </body>
 </html>

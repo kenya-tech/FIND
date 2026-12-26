@@ -2,249 +2,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discover Students | LKC FINDER</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Students | LKC FINDER</title>
 
-  <style>
-    :root {
-      --green: #087a50;
-      --dark: #075c3e;
-      --light: #e9f7f0;
-      --navy: #142b3b;
-      --background: #f5f8f6;
-      --muted: #718078;
-      --border: #e5ece8;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--background);
-      color: var(--navy);
-    }
-
-    header {
-      background: white;
-      border-bottom: 1px solid var(--border);
-      padding: 18px 7%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-    }
-
-    .brand { font-size: 21px; font-weight: 800; color: var(--green); }
-    .brand span { color: var(--navy); }
-
-    .nav-links { display: flex; gap: 18px; align-items: center; }
-
-    .nav-links a {
-      color: var(--green);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    main { max-width: 1100px; margin: 35px auto; padding: 0 20px; }
-    .intro { margin-bottom: 25px; }
-    .intro h1 { font-size: 29px; margin-bottom: 9px; }
-
-    .intro p {
-      color: var(--muted);
-      line-height: 1.6;
-      font-size: 14px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .filters button {
-      border: 1px solid var(--border);
-      background: white;
-      color: var(--navy);
-      border-radius: 30px;
-      padding: 10px 17px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .filters button.active {
-      background: var(--green);
-      color: white;
-      border-color: var(--green);
-    }
-
-    .search {
-      width: 100%;
-      padding: 15px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      outline: none;
-      font-size: 14px;
-      margin-bottom: 25px;
-      background: white;
-    }
-
-    .search:focus { border-color: var(--green); }
-
-    .results-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 17px;
-      gap: 10px;
-    }
-
-    .results-heading h2 { font-size: 19px; }
-    #resultCount { color: var(--muted); font-size: 13px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 17px;
-    }
-
-    .student-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 22px;
-    }
-
-    .student-card h3 { font-size: 18px; margin-bottom: 7px; }
-
-    .student-meta {
-      color: var(--green);
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 13px;
-    }
-
-    .student-bio {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 15px;
-      overflow-wrap: anywhere;
-    }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-
-    .tag {
-      background: var(--light);
-      color: var(--dark);
-      padding: 6px 9px;
-      font-size: 11px;
-      border-radius: 20px;
-    }
-
-    .connection-label {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .connection-count {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 12px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      background: var(--light);
-      color: var(--dark);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .request-area {
-      margin-top: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .request-area label { font-size: 12px; font-weight: 700; }
-
-    .request-area select {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: white;
-      color: var(--navy);
-    }
-
-    .request-button {
-      border: none;
-      border-radius: 8px;
-      background: var(--green);
-      color: white;
-      padding: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .request-button:hover { background: var(--dark); }
-    .request-button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .request-message {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--muted);
-    }
-
-    .empty {
-      background: white;
-      border: 1px solid var(--border);
-      padding: 35px 20px;
-      border-radius: 14px;
-      text-align: center;
-      color: var(--muted);
-      line-height: 1.7;
-      grid-column: 1 / -1;
-    }
-
-    .notice {
-      background: #eef4f8;
-      border: 1px solid #dce8ef;
-      padding: 16px;
-      border-radius: 12px;
-      color: #355267;
-      font-size: 13px;
-      line-height: 1.6;
-      margin-top: 25px;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 40px 15px;
-    }
-
-    @media (max-width: 650px) {
-      header { padding: 17px 5%; flex-wrap: wrap; }
-      main { margin-top: 25px; padding: 0 15px; }
-      .grid { grid-template-columns: 1fr; }
-      .intro h1 { font-size: 25px; }
-    }
-  </style>
+<style>
+:root {
+  --green:#087a50;
+  --dark:#075c3e;
+  --light:#e9f7f0;
+  --navy:#142b3b;
+  --background:#f5f8f6;
+  --muted:#718078;
+  --border:#e5ece8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--background);color:var(--navy)}
+header{background:white;border-bottom:1px solid var(--border);padding:18px 7%;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:21px;font-weight:800;color:var(--green)}
+.brand span{color:var(--navy)}
+.nav-links{display:flex;gap:18px;align-items:center}
+.nav-links a{color:var(--green);text-decoration:none;font-size:14px;font-weight:700}
+main{max-width:1100px;margin:35px auto;padding:0 20px}
+.intro{margin-bottom:25px}
+.intro h1{font-size:29px;margin-bottom:9px}
+.intro p{color:var(--muted);line-height:1.6;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.filters button{border:1px solid var(--border);background:white;color:var(--navy);border-radius:30px;padding:10px 17px;cursor:pointer;font-weight:600}
+.filters button.active{background:var(--green);color:white;border-color:var(--green)}
+.search{width:100%;padding:15px;border:1px solid var(--border);border-radius:11px;outline:none;font-size:14px;margin-bottom:25px;background:white}
+.search:focus{border-color:var(--green)}
+.results-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;gap:10px}
+.results-heading h2{font-size:19px}
+#resultCount{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.student-card{background:white;border:1px solid var(--border);border-radius:15px;padding:22px}
+.student-card h3{font-size:18px;margin-bottom:7px}
+.student-meta{color:var(--green);font-size:13px;font-weight:600;margin-bottom:13px}
+.student-bio{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:15px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.tag{background:var(--light);color:var(--dark);padding:6px 9px;font-size:11px;border-radius:20px}
+.connection-label{border-top:1px solid var(--border);padding-top:12px;color:var(--muted);font-size:12px;line-height:1.7}
+.connection-count{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 11px;border-radius:8px;background:var(--light);color:var(--dark);font-size:12px;font-weight:700}
+.request-area{margin-top:15px;display:flex;flex-direction:column;gap:10px}
+.request-area label{font-size:12px;font-weight:700}
+.request-area select{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--navy)}
+.request-button{border:none;border-radius:8px;background:var(--green);color:white;padding:12px;font-weight:700;cursor:pointer}
+.request-button:hover{background:var(--dark)}
+.request-button:disabled{opacity:.6;cursor:not-allowed}
+.request-message{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.empty{background:white;border:1px solid var(--border);padding:35px 20px;border-radius:14px;text-align:center;color:var(--muted);line-height:1.7;grid-column:1/-1}
+.notice{background:#eef4f8;border:1px solid #dce8ef;padding:16px;border-radius:12px;color:#355267;font-size:13px;line-height:1.6;margin-top:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 15px}
+@media(max-width:650px){
+ header{padding:17px 5%;flex-wrap:wrap}
+ main{margin-top:25px;padding:0 15px}
+ .grid{grid-template-columns:1fr}
+ .intro h1{font-size:25px}
+}
+</style>
 </head>
 
 <body>
 
 <header>
   <div class="brand">LKC <span>FINDER</span></div>
-
   <nav class="nav-links">
     <a href="requests.html">My Requests</a>
     <a href="dashboard.html">Dashboard</a>
@@ -252,7 +74,6 @@
 </header>
 
 <main>
-
   <section class="intro">
     <h1>Discover your connections.</h1>
     <p>Meet students at Lower Kabete Campus who share your interests and connection goals.</p>
@@ -266,12 +87,8 @@
     <button data-type="Relationship">Relationships</button>
   </div>
 
-  <input
-    type="search"
-    id="searchInput"
-    class="search"
-    placeholder="Search by name, course or interest..."
-  >
+  <input type="search" id="searchInput" class="search"
+    placeholder="Search by name, course or interest...">
 
   <div class="results-heading">
     <h2 id="sectionTitle">Students</h2>
@@ -286,17 +103,13 @@
     <strong>🔒 Your privacy matters.</strong>
     Registration numbers, phone numbers and email addresses are not displayed.
     Connection requests are private to the sender and recipient.
-    Private messaging will be introduced after mutual acceptance.
+    Private messaging is available only after mutual acceptance.
   </div>
-
 </main>
 
-<footer>
-  LKC FINDER · Discover your connection.
-</footer>
+<footer>LKC FINDER · Discover your connection.</footer>
 
 <script type="module">
-
 import { auth, db } from "./js/firebase.js";
 
 import {
@@ -332,11 +145,9 @@ let ownProfile = null;
 
 function showMessage(message) {
   grid.innerHTML = "";
-
   const box = document.createElement("div");
   box.className = "empty";
   box.textContent = message;
-
   grid.appendChild(box);
   resultCount.textContent = "0 students";
 }
@@ -349,7 +160,6 @@ function makeTag(text) {
 }
 
 function createStudentCard(student) {
-
   const card = document.createElement("article");
   card.className = "student-card";
 
@@ -363,8 +173,7 @@ function createStudentCard(student) {
 
   const bio = document.createElement("p");
   bio.className = "student-bio";
-  bio.textContent =
-    student.bio || "This student hasn't added a bio yet.";
+  bio.textContent = student.bio || "This student hasn't added a bio yet.";
 
   const tags = document.createElement("div");
   tags.className = "tags";
@@ -382,15 +191,16 @@ function createStudentCard(student) {
   connectionCount.className = "connection-count";
 
   const count = Math.max(0, Number(student.connectionCount || 0));
-
   connectionCount.textContent =
     `${count} accepted connection${count === 1 ? "" : "s"}`;
 
   card.append(name, meta, bio, tags, connection, connectionCount);
 
   const commonTypes = allowedTypes.filter(type =>
-    (ownProfile.connectionTypes || []).includes(type) &&
-    (student.connectionTypes || []).includes(type)
+    Array.isArray(ownProfile.connectionTypes) &&
+    ownProfile.connectionTypes.includes(type) &&
+    Array.isArray(student.connectionTypes) &&
+    student.connectionTypes.includes(type)
   );
 
   const requestArea = document.createElement("div");
@@ -399,7 +209,8 @@ function createStudentCard(student) {
   if (commonTypes.length === 0) {
     const note = document.createElement("p");
     note.className = "request-message";
-    note.textContent = "You currently have no shared connection categories.";
+    note.textContent =
+      "You currently have no shared connection categories.";
     requestArea.appendChild(note);
     card.appendChild(requestArea);
     return card;
@@ -429,38 +240,51 @@ function createStudentCard(student) {
   message.className = "request-message";
 
   button.addEventListener("click", async () => {
-
     const type = select.value;
+    let stage = "checking existing request";
 
     button.disabled = true;
     button.textContent = "Sending...";
     message.textContent = "";
 
     try {
+      if (!currentUser || !ownProfile) {
+        throw new Error("Your signed-in profile is not ready. Please reload the page.");
+      }
+
+      if (!commonTypes.includes(type)) {
+        throw new Error("You and this student do not share this connection category.");
+      }
 
       const requestId =
         currentUser.uid + "_" + student.uid + "_" + type;
 
       const requestRef = doc(db, "connectionRequests", requestId);
+
+      stage = "checking whether the request already exists";
+
       const existingRequest = await getDoc(requestRef);
 
       if (existingRequest.exists()) {
-
         const existingStatus = existingRequest.data().status;
 
         if (existingStatus === "pending") {
           button.textContent = "Request Pending";
-          message.textContent = "You have already sent this request. Check My Requests.";
+          message.textContent =
+            "You have already sent this request. Check My Requests.";
           return;
         }
 
         if (existingStatus === "accepted") {
           button.textContent = "Already Connected";
-          message.textContent = "You are already connected with this student in this category.";
+          message.textContent =
+            "You are already connected with this student in this category.";
           return;
         }
 
         if (existingStatus === "rejected") {
+          stage = "resending rejected request";
+
           await updateDoc(requestRef, {
             status: "pending",
             updatedAt: serverTimestamp()
@@ -472,9 +296,12 @@ function createStudentCard(student) {
         }
 
         button.textContent = "Send Request";
-        message.textContent = "This request has an unexpected status. Please contact support.";
+        message.textContent =
+          "This request has an unexpected status. Please contact support.";
         return;
       }
+
+      stage = "creating new connection request";
 
       await setDoc(requestRef, {
         senderId: currentUser.uid,
@@ -486,25 +313,30 @@ function createStudentCard(student) {
       });
 
       button.textContent = "Request Sent";
-      message.textContent = "Your request has been sent. Check My Requests for updates.";
+      message.textContent =
+        "Your request has been sent. Check My Requests for updates.";
 
     } catch (error) {
-
-      console.error("Request error:", error);
+      console.error("Connection request failed:", {
+        stage,
+        code: error.code,
+        message: error.message,
+        error
+      });
 
       button.textContent = "Send Request";
 
       if (error.code === "permission-denied") {
         message.textContent =
-          "This request was not permitted. Check your account approval and connection categories.";
+          `Firebase denied the operation while ${stage}. Please check the Firestore rules.`;
       } else {
-        message.textContent = "We couldn't send your request. Please try again.";
+        message.textContent =
+          error.message || "We couldn't send your request. Please try again.";
       }
 
     } finally {
       button.disabled = false;
     }
-
   });
 
   requestArea.append(label, select, button, message);
@@ -514,17 +346,14 @@ function createStudentCard(student) {
 }
 
 function renderStudents() {
-
   const search = searchInput.value.trim().toLowerCase();
   grid.innerHTML = "";
 
   const filtered = students.filter(student => {
-
     const types = student.connectionTypes || [];
 
     const matchesType =
-      selectedType === "all" ||
-      types.includes(selectedType);
+      selectedType === "all" || types.includes(selectedType);
 
     const searchable = [
       student.displayName,
@@ -549,20 +378,19 @@ function renderStudents() {
     (filtered.length === 1 ? " student" : " students");
 
   if (filtered.length === 0) {
-    showMessage("No students found for this search. Try another category or search term.");
+    showMessage(
+      "No students found for this search. Try another category or search term."
+    );
     return;
   }
 
   filtered.forEach(student => {
     grid.appendChild(createStudentCard(student));
   });
-
 }
 
 document.querySelectorAll(".filters button").forEach(button => {
-
   button.addEventListener("click", () => {
-
     selectedType = button.dataset.type;
 
     document.querySelectorAll(".filters button").forEach(item => {
@@ -571,9 +399,7 @@ document.querySelectorAll(".filters button").forEach(button => {
 
     button.classList.add("active");
     renderStudents();
-
   });
-
 });
 
 searchInput.addEventListener("input", renderStudents);
@@ -600,7 +426,6 @@ document.querySelectorAll(".filters button").forEach(button => {
 });
 
 onAuthStateChanged(auth, async user => {
-
   if (!user) {
     window.location.href = "auth.html";
     return;
@@ -609,20 +434,14 @@ onAuthStateChanged(auth, async user => {
   currentUser = user;
 
   try {
-
     const accountSnapshot = await getDoc(doc(db, "users", user.uid));
 
     if (!accountSnapshot.exists()) {
-      showMessage("Your account could not be found.");
+      showMessage("Your account record could not be found.");
       return;
     }
 
-    const account = accountSnapshot.data();
-
-    if (account.status !== "approved" || account.verified !== true) {
-      showMessage("Your account is awaiting approval.");
-      return;
-    }
+    // No status or verified check: registered users have automatic access.
 
     const ownProfileSnapshot = await getDoc(doc(db, "profiles", user.uid));
 
@@ -632,6 +451,11 @@ onAuthStateChanged(auth, async user => {
     }
 
     ownProfile = ownProfileSnapshot.data();
+
+    if (!Array.isArray(ownProfile.connectionTypes)) {
+      showMessage("Please edit your profile and select at least one connection category.");
+      return;
+    }
 
     const snapshot = await getDocs(collection(db, "profiles"));
 
@@ -646,17 +470,13 @@ onAuthStateChanged(auth, async user => {
     renderStudents();
 
   } catch (error) {
-
-    console.error("Discovery error:", error);
+    console.error("Discovery loading error:", error);
 
     showMessage(
-      "We couldn't load students. Please check your internet connection and Firestore permissions."
+      `We couldn't load students. Firebase error: ${error.code || error.message}`
     );
-
   }
-
 });
-
 </script>
 
 </body>

@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8f6">
   <title>LKC FINDER | Dashboard</title>
 
   <style>
@@ -637,8 +638,6 @@
           request => request.status === "pending"
         );
 
-        // Count unique people with whom the current user has
-        // an accepted connection, not merely accepted request records.
         const connectedUserIds = new Set();
 
         incomingRequests.forEach(request => {
@@ -657,7 +656,6 @@
         incomingCount.textContent = pendingIncoming.length;
         outgoingCount.textContent = pendingOutgoing.length;
 
-        // The badge links directly to the Requests page.
         if (pendingIncoming.length > 0) {
           notificationBadge.textContent =
             pendingIncoming.length > 99
@@ -681,39 +679,39 @@
     }
 
 
+    // =========================================
+    // AUTHENTICATION AND DASHBOARD LOADING
+    // =========================================
+
     onAuthStateChanged(auth, async (user) => {
 
       if (!user) {
-        window.location.href = "auth.html";
+        window.location.replace("auth.html");
         return;
       }
 
       try {
 
+        // Check that the user's account document exists.
+        // No manual approval or verification check is required.
+
         const userRef = doc(db, "users", user.uid);
         const userSnapshot = await getDoc(userRef);
 
         if (!userSnapshot.exists()) {
-          await signOut(auth);
-          showError("Your account could not be found. Please register again.");
+          showError(
+            "Your account record could not be found. Please contact support."
+          );
           return;
         }
 
-        const userData = userSnapshot.data();
-
-        if (
-          userData.status !== "approved" ||
-          userData.verified !== true
-        ) {
-          showError("Your account is awaiting approval. Please check back later.");
-          return;
-        }
+        // Load the student's profile.
 
         const profileRef = doc(db, "profiles", user.uid);
         const profileSnapshot = await getDoc(profileRef);
 
         if (!profileSnapshot.exists()) {
-          window.location.href = "profile.html";
+          window.location.replace("profile.html");
           return;
         }
 
@@ -746,10 +744,13 @@
 
         });
 
+        // Display the dashboard.
+
         loading.style.display = "none";
         dashboard.style.display = "block";
 
-        // Load accepted connections and pending request counts.
+        // Load connection statistics.
+
         await loadConnectionStats(user.uid);
 
       } catch (error) {
@@ -764,6 +765,10 @@
 
     });
 
+
+    // =========================================
+    // LOGOUT
+    // =========================================
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
 

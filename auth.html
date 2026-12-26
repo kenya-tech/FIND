@@ -11,694 +11,311 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-
-body{
-    font-family:'DM Sans',sans-serif;
-    min-height:100vh;
-    background:#f4f7f5;
-    color:#17251e;
-}
-
-.page{
-    min-height:100vh;
-    display:grid;
-    grid-template-columns:1fr 1fr;
-}
-
-.visual{
-    display:flex;
-    align-items:flex-end;
-    padding:55px;
-    color:white;
-    background:
-    linear-gradient(to top,rgba(5,20,13,.85),rgba(5,20,13,.08)),
-    url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85");
-    background-size:cover;
-    background-position:center;
-}
-
-.visual h1{
-    font-size:clamp(2.5rem,5vw,4.5rem);
-    font-weight:800;
-    line-height:1.05;
-}
-
-.visual p{
-    margin-top:15px;
-    color:rgba(255,255,255,.88);
-}
-
-.form-side{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:35px 25px;
-}
-
-.form-container{
-    width:100%;
-    max-width:420px;
-}
-
-.back{
-    display:inline-block;
-    text-decoration:none;
-    color:#176b45;
-    font-weight:700;
-    margin-bottom:35px;
-}
-
-.brand{
-    color:#176b45;
-    font-weight:800;
-    letter-spacing:.12em;
-}
-
-.heading{
-    font-size:2rem;
-    font-weight:800;
-    margin-top:25px;
-}
-
-.subheading{
-    color:#77847c;
-    margin-top:8px;
-    margin-bottom:25px;
-}
-
-.tabs{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    background:#e9efeb;
-    border-radius:12px;
-    padding:5px;
-    margin-bottom:25px;
-}
-
-.tab{
-    border:none;
-    background:transparent;
-    padding:13px;
-    font-family:inherit;
-    font-weight:700;
-    color:#77847c;
-    border-radius:9px;
-    cursor:pointer;
-}
-
-.tab.active{
-    background:white;
-    color:#176b45;
-}
-
+body{font-family:'DM Sans',sans-serif;min-height:100vh;background:#f4f7f5;color:#17251e}
+.page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.visual{display:flex;align-items:flex-end;padding:55px;color:white;background:linear-gradient(to top,rgba(5,20,13,.85),rgba(5,20,13,.08)),url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85");background-size:cover;background-position:center}
+.visual h1{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;line-height:1.05}
+.visual p{margin-top:15px;color:rgba(255,255,255,.88)}
+.form-side{display:flex;justify-content:center;align-items:center;padding:35px 25px}
+.form-container{width:100%;max-width:420px}
+.back{display:inline-block;text-decoration:none;color:#176b45;font-weight:700;margin-bottom:35px}
+.brand{color:#176b45;font-weight:800;letter-spacing:.12em}
+.heading{font-size:2rem;font-weight:800;margin-top:25px}
+.subheading{color:#77847c;margin-top:8px;margin-bottom:25px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e9efeb;border-radius:12px;padding:5px;margin-bottom:25px}
+.tab{border:none;background:transparent;padding:13px;font-family:inherit;font-weight:700;color:#77847c;border-radius:9px;cursor:pointer}
+.tab.active{background:white;color:#176b45}
 .form{display:none}
-
-.form.active{
-    display:block;
-    animation:fadeIn .3s ease;
-}
-
+.form.active{display:block;animation:fadeIn .3s ease}
 .field{margin-bottom:20px}
-
-label{
-    display:block;
-    font-size:.9rem;
-    font-weight:700;
-    margin-bottom:8px;
-}
-
-input{
-    width:100%;
-    padding:15px;
-    border:1px solid #dce5df;
-    border-radius:10px;
-    background:white;
-    font-family:inherit;
-    font-size:.95rem;
-    outline:none;
-}
-
-input:focus{
-    border-color:#176b45;
-    box-shadow:0 0 0 3px rgba(23,107,69,.09);
-}
-
+label{display:block;font-size:.9rem;font-weight:700;margin-bottom:8px}
+input{width:100%;padding:15px;border:1px solid #dce5df;border-radius:10px;background:white;font-family:inherit;font-size:.95rem;outline:none}
+input:focus{border-color:#176b45;box-shadow:0 0 0 3px rgba(23,107,69,.09)}
 .password-wrap{position:relative}
-
 .password-wrap input{padding-right:65px}
-
-.show-password{
-    position:absolute;
-    right:13px;
-    top:50%;
-    transform:translateY(-50%);
-    border:none;
-    background:transparent;
-    color:#176b45;
-    font-weight:700;
-    cursor:pointer;
-    font-family:inherit;
-}
-
-.submit{
-    width:100%;
-    border:none;
-    border-radius:10px;
-    background:#176b45;
-    color:white;
-    padding:16px;
-    margin-top:8px;
-    font-family:inherit;
-    font-size:1rem;
-    font-weight:800;
-    cursor:pointer;
-}
-
+.show-password{position:absolute;right:13px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#176b45;font-weight:700;cursor:pointer;font-family:inherit}
+.submit{width:100%;border:none;border-radius:10px;background:#176b45;color:white;padding:16px;margin-top:8px;font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer}
 .submit:hover{background:#104d31}
-
-.submit:disabled{
-    opacity:.6;
-    cursor:wait;
-}
-
-.notice{
-    font-size:.78rem;
-    line-height:1.6;
-    color:#7b8980;
-    margin-top:18px;
-}
-
-.message{
-    display:none;
-    padding:12px;
-    border-radius:9px;
-    margin-bottom:16px;
-    font-size:.88rem;
-    line-height:1.5;
-}
-
-.message.error{
-    display:block;
-    background:#fff0f0;
-    color:#a12d2d;
-}
-
-.message.success{
-    display:block;
-    background:#eaf7ef;
-    color:#176b45;
-}
-
-@keyframes fadeIn{
-    from{opacity:0;transform:translateY(8px)}
-    to{opacity:1;transform:translateY(0)}
-}
-
-@media(max-width:850px){
-    .page{grid-template-columns:1fr}
-    .visual{min-height:230px;padding:30px}
-    .visual h1{font-size:2.5rem}
-    .form-side{padding:35px 22px}
-}
+.submit:disabled{opacity:.6;cursor:wait}
+.notice{font-size:.78rem;line-height:1.6;color:#7b8980;margin-top:18px}
+.message{display:none;padding:12px;border-radius:9px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.message.error{display:block;background:#fff0f0;color:#a12d2d}
+.message.success{display:block;background:#eaf7ef;color:#176b45}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.page{grid-template-columns:1fr}.visual{min-height:230px;padding:30px}.visual h1{font-size:2.5rem}.form-side{padding:35px 22px}}
 </style>
 </head>
 
 <body>
-
 <div class="page">
 
-    <section class="visual">
-        <div>
-            <h1>Find your<br>people.</h1>
-            <p>Your campus. Your interests. Your connections.</p>
-        </div>
-    </section>
+<section class="visual">
+<div>
+<h1>Find your<br>people.</h1>
+<p>Your campus. Your interests. Your connections.</p>
+</div>
+</section>
 
-    <section class="form-side">
-        <div class="form-container">
+<section class="form-side">
+<div class="form-container">
 
-            <a href="index.html" class="back">← Back</a>
+<a href="index.html" class="back">← Back</a>
+<div class="brand">LKC FINDER</div>
 
-            <div class="brand">LKC FINDER</div>
+<h2 class="heading" id="heading">Create account</h2>
+<p class="subheading" id="subheading">Start discovering meaningful connections.</p>
 
-            <h2 class="heading" id="heading">Create account</h2>
+<div class="tabs">
+<button class="tab active" id="registerTab" type="button" onclick="showForm('register')">Register</button>
+<button class="tab" id="loginTab" type="button" onclick="showForm('login')">Login</button>
+</div>
 
-            <p class="subheading" id="subheading">
-                Start discovering meaningful connections.
-            </p>
+<div id="message" class="message" role="status"></div>
 
-            <div class="tabs">
-                <button class="tab active" id="registerTab"
-                    type="button" onclick="showForm('register')">
-                    Register
-                </button>
+<form class="form active" id="registerForm">
 
-                <button class="tab" id="loginTab"
-                    type="button" onclick="showForm('login')">
-                    Login
-                </button>
-            </div>
+<div class="field">
+<label for="registerUsername">Choose a username</label>
+<input type="text" id="registerUsername" placeholder="e.g. maurice23" minlength="4" maxlength="20" autocomplete="username" required>
+</div>
 
-            <div id="message" class="message" role="status"></div>
+<div class="field">
+<label for="registerPassword">Password</label>
+<div class="password-wrap">
+<input type="password" id="registerPassword" placeholder="Create your password" minlength="8" autocomplete="new-password" required>
+<button class="show-password" type="button" onclick="togglePassword('registerPassword',this)">Show</button>
+</div>
+</div>
 
-            <!-- REGISTRATION -->
+<div class="field">
+<label for="confirmPassword">Confirm password</label>
+<div class="password-wrap">
+<input type="password" id="confirmPassword" placeholder="Enter your password again" minlength="8" autocomplete="new-password" required>
+<button class="show-password" type="button" onclick="togglePassword('confirmPassword',this)">Show</button>
+</div>
+</div>
 
-            <form class="form active" id="registerForm">
+<button type="submit" class="submit" id="registerButton">CREATE ACCOUNT →</button>
 
-                <div class="field">
-                    <label for="registerUsername">Choose a username</label>
+<p class="notice">Your account is activated automatically after registration. Never share your password.</p>
+</form>
 
-                    <input
-                        type="text"
-                        id="registerUsername"
-                        placeholder="e.g. maurice23"
-                        minlength="4"
-                        maxlength="20"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
+<form class="form" id="loginForm">
 
-                <div class="field">
-                    <label for="registerPassword">Password</label>
+<div class="field">
+<label for="loginUsername">Username</label>
+<input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" required>
+</div>
 
-                    <div class="password-wrap">
-                        <input
-                            type="password"
-                            id="registerPassword"
-                            placeholder="Create your password"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
+<div class="field">
+<label for="loginPassword">Password</label>
+<div class="password-wrap">
+<input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+<button class="show-password" type="button" onclick="togglePassword('loginPassword',this)">Show</button>
+</div>
+</div>
 
-                        <button class="show-password" type="button"
-                            onclick="togglePassword('registerPassword',this)">
-                            Show
-                        </button>
-                    </div>
-                </div>
+<button type="submit" class="submit" id="loginButton">LOGIN →</button>
+<p class="notice">Use the username and password you created when registering.</p>
+</form>
 
-                <div class="field">
-                    <label for="confirmPassword">Confirm password</label>
-
-                    <div class="password-wrap">
-                        <input
-                            type="password"
-                            id="confirmPassword"
-                            placeholder="Enter your password again"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required
-                        >
-
-                        <button class="show-password" type="button"
-                            onclick="togglePassword('confirmPassword',this)">
-                            Show
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="submit" id="registerButton">
-                    CREATE ACCOUNT →
-                </button>
-
-                <p class="notice">
-                    Choose a username you can remember.
-                    Your account will require verification before accessing
-                    the platform. Never share your password.
-                </p>
-
-            </form>
-
-            <!-- LOGIN -->
-
-            <form class="form" id="loginForm">
-
-                <div class="field">
-                    <label for="loginUsername">Username</label>
-
-                    <input
-                        type="text"
-                        id="loginUsername"
-                        placeholder="Enter your username"
-                        minlength="4"
-                        maxlength="20"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
-
-                <div class="field">
-                    <label for="loginPassword">Password</label>
-
-                    <div class="password-wrap">
-                        <input
-                            type="password"
-                            id="loginPassword"
-                            placeholder="Enter your password"
-                            autocomplete="current-password"
-                            required
-                        >
-
-                        <button class="show-password" type="button"
-                            onclick="togglePassword('loginPassword',this)">
-                            Show
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="submit" id="loginButton">
-                    LOGIN →
-                </button>
-
-                <p class="notice">
-                    Use the username and password you created when registering.
-                </p>
-
-            </form>
-
-        </div>
-    </section>
-
+</div>
+</section>
 </div>
 
 <script type="module">
-
 import { auth, db } from "./js/firebase.js";
 
 import {
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-    doc,
-    setDoc,
-    getDoc,
-    serverTimestamp
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
 
 const $ = id => document.getElementById(id);
 
-
-/* SWITCH BETWEEN REGISTRATION AND LOGIN */
-
 window.showForm = function(type) {
+  $("registerForm").classList.toggle("active",type==="register");
+  $("loginForm").classList.toggle("active",type==="login");
+  $("registerTab").classList.toggle("active",type==="register");
+  $("loginTab").classList.toggle("active",type==="login");
 
-    $("registerForm").classList.toggle("active",type==="register");
-    $("loginForm").classList.toggle("active",type==="login");
+  $("heading").textContent =
+    type==="register" ? "Create account" : "Welcome back";
 
-    $("registerTab").classList.toggle("active",type==="register");
-    $("loginTab").classList.toggle("active",type==="login");
+  $("subheading").textContent =
+    type==="register"
+      ? "Start discovering meaningful connections."
+      : "Sign in to continue discovering.";
 
-    $("heading").textContent =
-        type==="register" ? "Create account" : "Welcome back";
-
-    $("subheading").textContent =
-        type==="register"
-        ? "Start discovering meaningful connections."
-        : "Sign in to continue discovering.";
-
-    clearMessage();
+  clearMessage();
 };
-
-
-/* SHOW OR HIDE PASSWORD */
 
 window.togglePassword = function(id,button) {
-
-    const field=$(id);
-
-    field.type=field.type==="password" ? "text" : "password";
-
-    button.textContent =
-        field.type==="password" ? "Show" : "Hide";
+  const field=$(id);
+  field.type=field.type==="password"?"text":"password";
+  button.textContent=field.type==="password"?"Show":"Hide";
 };
 
-
-/* MESSAGES */
-
 function showMessage(message,type="error") {
-
-    $("message").textContent=message;
-    $("message").className="message "+type;
+  $("message").textContent=message;
+  $("message").className="message "+type;
 }
 
 function clearMessage() {
-
-    $("message").textContent="";
-    $("message").className="message";
+  $("message").textContent="";
+  $("message").className="message";
 }
-
-
-/* USERNAME VALIDATION AND PRIVATE FIREBASE IDENTIFIER */
 
 function usernameToEmail(username) {
+  const clean=username.trim().toLowerCase();
 
-    const clean=username.trim().toLowerCase();
+  if(!/^[a-z0-9._-]{4,20}$/.test(clean)) {
+    throw new Error("Use 4–20 characters: letters, numbers, dots, underscores or hyphens.");
+  }
 
-    if(!/^[a-z0-9._-]{4,20}$/.test(clean)) {
-        throw new Error(
-            "Username must be 4–20 characters and contain only letters, numbers, dots, underscores or hyphens."
-        );
-    }
+  const encoded=Array.from(clean)
+    .map(character=>character.codePointAt(0).toString(16).padStart(2,"0"))
+    .join("");
 
-    const encoded=Array.from(clean)
-        .map(character =>
-            character.codePointAt(0).toString(16).padStart(2,"0")
-        )
-        .join("");
-
-    return encoded+"@lkcfinder.app";
+  return encoded+"@lkcfinder.app";
 }
-
-
-/* FRIENDLY FIREBASE ERRORS */
 
 function friendlyError(error) {
+  const code=error.code||"";
 
-    const code=error.code||"";
+  if(code==="auth/email-already-in-use")
+    return "That username is already taken. Please choose another.";
 
-    if(code==="auth/email-already-in-use") {
-        return "That username is already taken. Please choose another.";
-    }
+  if(code==="auth/invalid-credential" || code==="auth/user-not-found" || code==="auth/wrong-password")
+    return "Incorrect username or password.";
 
-    if(
-        code==="auth/invalid-credential" ||
-        code==="auth/user-not-found" ||
-        code==="auth/wrong-password"
-    ) {
-        return "Incorrect username or password.";
-    }
+  if(code==="auth/weak-password")
+    return "Your password must contain at least 8 characters.";
 
-    if(code==="auth/weak-password") {
-        return "Your password must contain at least 8 characters.";
-    }
+  if(code==="auth/too-many-requests")
+    return "Too many attempts. Please try again later.";
 
-    if(code==="auth/too-many-requests") {
-        return "Too many attempts. Please try again later.";
-    }
+  if(code==="auth/operation-not-allowed")
+    return "Email/Password sign-in is not enabled in Firebase Authentication.";
 
-    if(code==="auth/operation-not-allowed") {
-        return "Email/Password sign-in is not enabled in Firebase Authentication.";
-    }
+  if(error.message && !code)
+    return error.message;
 
-    if(code==="auth/network-request-failed") {
-        return "Network error. Check your internet connection.";
-    }
-
-    return "Something went wrong. Please try again.";
+  return "Something went wrong. Please check your connection and try again.";
 }
-
-
-/* LOADING BUTTONS */
 
 function setLoading(buttonId,loading,text) {
-
-    $(buttonId).disabled=loading;
-
-    $(buttonId).textContent =
-        loading ? "PLEASE WAIT..." : text;
+  $(buttonId).disabled=loading;
+  $(buttonId).textContent=loading?"PLEASE WAIT...":text;
 }
 
 
-/* REGISTRATION */
+// =========================================
+// REGISTRATION
+// =========================================
 
 $("registerForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearMessage();
 
-    event.preventDefault();
-    clearMessage();
+  const username=$("registerUsername").value.trim().toLowerCase();
+  const password=$("registerPassword").value;
+  const confirmation=$("confirmPassword").value;
 
-    const username=$("registerUsername").value.trim().toLowerCase();
+  if(password!==confirmation) {
+    showMessage("Your passwords do not match.");
+    return;
+  }
 
-    const password=$("registerPassword").value;
+  let email;
 
-    const confirmation=$("confirmPassword").value;
+  try {
+    email=usernameToEmail(username);
+  } catch(error) {
+    showMessage(error.message);
+    return;
+  }
 
+  setLoading("registerButton",true,"CREATE ACCOUNT →");
 
-    if(password!==confirmation) {
+  try {
+    const credential=await createUserWithEmailAndPassword(auth,email,password);
 
-        showMessage("Your passwords do not match.");
-        return;
-    }
+    await setDoc(doc(db,"users",credential.user.uid),{
+      username:username,
+      normalizedUsername:username,
+      status:"approved",
+      verified:true,
+      createdAt:serverTimestamp()
+    });
 
+    showMessage("Account created! Taking you to your profile...","success");
 
-    let email;
+    window.location.replace("profile.html");
 
-    try {
-
-        email=usernameToEmail(username);
-
-    } catch(error) {
-
-        showMessage(error.message);
-        return;
-    }
-
-
-    setLoading("registerButton",true,"CREATE ACCOUNT →");
-
-
-    try {
-
-        const credential=await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-
-        await setDoc(doc(db,"users",credential.user.uid),{
-
-            username:username,
-
-            normalizedUsername:username,
-
-            status:"pending",
-
-            verified:false,
-
-            createdAt:serverTimestamp()
-
-        });
-
-
-        $("registerForm").reset();
-
-        showMessage(
-            "Account created successfully. Your account is awaiting verification.",
-            "success"
-        );
-
-
-    } catch(error) {
-
-        showMessage(friendlyError(error));
-
-    } finally {
-
-        setLoading("registerButton",false,"CREATE ACCOUNT →");
-    }
-
+  } catch(error) {
+    showMessage(friendlyError(error));
+    setLoading("registerButton",false,"CREATE ACCOUNT →");
+  }
 });
 
 
-/* LOGIN */
+// =========================================
+// LOGIN
+// =========================================
 
 $("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearMessage();
 
-    event.preventDefault();
-    clearMessage();
+  const username=$("loginUsername").value.trim().toLowerCase();
+  const password=$("loginPassword").value;
 
-    const username=$("loginUsername").value.trim().toLowerCase();
+  let email;
 
-    const password=$("loginPassword").value;
+  try {
+    email=usernameToEmail(username);
+  } catch(error) {
+    showMessage(error.message);
+    return;
+  }
 
+  setLoading("loginButton",true,"LOGIN →");
 
-    let email;
+  try {
+    const credential=await signInWithEmailAndPassword(auth,email,password);
 
-    try {
+    const userRef=doc(db,"users",credential.user.uid);
+    const userSnapshot=await getDoc(userRef);
 
-        email=usernameToEmail(username);
-
-    } catch(error) {
-
-        showMessage(error.message);
-        return;
+    if(!userSnapshot.exists()) {
+      showMessage("Your account record could not be found. Please contact support.");
+      setLoading("loginButton",false,"LOGIN →");
+      return;
     }
 
+    const profileSnapshot=await getDoc(
+      doc(db,"profiles",credential.user.uid)
+    );
 
-    setLoading("loginButton",true,"LOGIN →");
-
-
-    try {
-
-        const credential=await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-
-        const account=await getDoc(
-            doc(db,"users",credential.user.uid)
-        );
-
-
-        if(!account.exists()) {
-
-            showMessage(
-                "Your account profile could not be found. Please contact support."
-            );
-
-            return;
-        }
-
-
-        const data=account.data();
-
-
-        if(data.status!=="approved" || data.verified!==true) {
-
-            showMessage(
-                "Your account is awaiting verification. You will be able to access LKC FINDER once approved."
-            );
-
-            return;
-        }
-
-
-        /* CHECK WHETHER THE USER HAS COMPLETED THEIR PROFILE */
-
-        const profile=await getDoc(
-            doc(db,"profiles",credential.user.uid)
-        );
-
-
-        if(profile.exists()) {
-
-            window.location.href="dashboard.html";
-
-        } else {
-
-            window.location.href="profile.html";
-
-        }
-
-
-    } catch(error) {
-
-        showMessage(friendlyError(error));
-
-    } finally {
-
-        setLoading("loginButton",false,"LOGIN →");
+    if(profileSnapshot.exists()) {
+      window.location.replace("dashboard.html");
+    } else {
+      window.location.replace("profile.html");
     }
 
+  } catch(error) {
+    showMessage(friendlyError(error));
+    setLoading("loginButton",false,"LOGIN →");
+  }
 });
-
 </script>
 
 </body>

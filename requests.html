@@ -66,7 +66,6 @@
 
     nav a:hover {
       color: var(--dark);
-      text-decoration: underline;
     }
 
     main {
@@ -155,6 +154,10 @@
       padding: 11px 16px;
       cursor: pointer;
       font-weight: 700;
+    }
+
+    .refresh:hover {
+      opacity: 0.9;
     }
 
     .request-list {
@@ -249,6 +252,7 @@
       font-size: 13px;
       margin-top: 12px;
       line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     .success {
@@ -383,9 +387,11 @@
   const successMessage = document.getElementById("successMessage");
 
   let currentUser = null;
+
   let incomingRequests = [];
   let outgoingRequests = [];
   let acceptedRequests = [];
+
   let activeTab = "incoming";
   let actionInProgress = false;
 
@@ -406,6 +412,7 @@
   function createStatus(status) {
 
     const badge = document.createElement("span");
+
     badge.className = "status " + status;
     badge.textContent = status;
 
@@ -449,7 +456,9 @@
           ? request.receiverId
           : request.senderId;
 
-      uniqueUsers.add(otherUserId);
+      if (otherUserId) {
+        uniqueUsers.add(otherUserId);
+      }
 
     });
 
@@ -460,10 +469,11 @@
 
   async function createRequestCard(request, direction) {
 
+    // Always identify the other person relative to the signed-in user.
     const otherUserId =
-      direction === "incoming"
-        ? request.senderId
-        : request.receiverId;
+      request.senderId === currentUser.uid
+        ? request.receiverId
+        : request.senderId;
 
     const profile = await getOtherProfile(otherUserId);
 
@@ -535,9 +545,6 @@
   }
 
 
-  // Accept a request and create one unique connection.
-  // All related writes happen in one Firestore transaction.
-
   async function acceptConnection(requestId) {
 
     const requestRef = doc(
@@ -548,6 +555,7 @@
 
     return await runTransaction(db, async transaction => {
 
+      // READ 1: Get the connection request.
       const requestSnapshot = await transaction.get(requestRef);
 
       if (!requestSnapshot.exists()) {
@@ -571,6 +579,10 @@
       const senderId = request.senderId;
       const receiverId = request.receiverId;
 
+      if (!senderId || !receiverId || senderId === receiverId) {
+        throw new Error("The request contains invalid student details.");
+      }
+
       const pairId = makePairId(senderId, receiverId);
 
       const pairRef = doc(
@@ -591,10 +603,10 @@
         receiverId
       );
 
-      // Read every document before performing transaction writes.
-
+      // READ 2: Check whether this connection pair already exists.
       const pairSnapshot = await transaction.get(pairRef);
 
+      // READ 3 and READ 4: Get both student profiles.
       const senderProfileSnapshot =
         await transaction.get(senderProfileRef);
 
@@ -610,15 +622,15 @@
         );
       }
 
-      // Mark the request as accepted.
+      // All transaction reads are complete.
+      // We can now begin writing.
 
       transaction.update(requestRef, {
         status: "accepted",
         updatedAt: serverTimestamp()
       });
 
-      // Only create and count a connection if the pair is new.
-
+      // Create the pair and increment counts only once.
       if (!pairSnapshot.exists()) {
 
         transaction.set(pairRef, {
@@ -630,13 +642,23 @@
         const senderProfile = senderProfileSnapshot.data();
         const receiverProfile = receiverProfileSnapshot.data();
 
-        const senderCount = Number(
-          senderProfile.connectionCount || 0
-        );
+        const existingSenderCount =
+          Number(senderProfile.connectionCount || 0);
 
-        const receiverCount = Number(
-          receiverProfile.connectionCount || 0
-        );
+        const existingReceiverCount =
+          Number(receiverProfile.connectionCount || 0);
+
+        const senderCount =
+          Number.isInteger(existingSenderCount) &&
+          existingSenderCount >= 0
+            ? existingSenderCount
+            : 0;
+
+        const receiverCount =
+          Number.isInteger(existingReceiverCount) &&
+          existingReceiverCount >= 0
+            ? existingReceiverCount
+            : 0;
 
         transaction.update(senderProfileRef, {
           connectionCount: senderCount + 1,
@@ -687,12 +709,12 @@
         if (result === "new-connection") {
 
           successMessage.textContent =
-            "Connection accepted! Both students' public connection counts have increased.";
+            "Connection accepted! Both students' connection counts have increased.";
 
         } else if (result === "existing-connection") {
 
           successMessage.textContent =
-            "Connection accepted. Your existing connection count has not increased again.";
+            "Connection accepted. The existing connection count was not increased again.";
 
         } else {
 
@@ -721,10 +743,12 @@
     } catch (error) {
 
       console.error("Request update error:", error);
+      console.error("Error code:", error.code);
+      console.error("Error message:", error.message);
 
       errorMessage.textContent =
         error.code === "permission-denied"
-          ? "Permission denied. The Firestore rules must be updated before this action can work."
+          ? "Permission denied. Firebase rejected one of the operations. Open the browser console for the exact error."
           : error.message || "We couldn't update this request. Please try again.";
 
       acceptButton.disabled = false;
@@ -746,13 +770,17 @@
     let requests = [];
 
     if (activeTab === "incoming") {
+
       requests = incomingRequests;
 
     } else if (activeTab === "outgoing") {
+
       requests = outgoingRequests;
 
     } else {
+
       requests = acceptedRequests;
+
     }
 
     if (requests.length === 0) {
@@ -770,10 +798,15 @@
 
     for (const request of requests) {
 
-      const direction =
-        activeTab === "incoming"
-          ? "incoming"
-          : "outgoing";
+      let direction;
+
+      if (activeTab === "incoming") {
+        direction = "incoming";
+      } else if (activeTab === "outgoing") {
+        direction = "outgoing";
+      } else {
+        direction = "accepted";
+      }
 
       const card = await createRequestCard(
         request,
@@ -788,6 +821,8 @@
 
 
   async function loadRequests() {
+
+    if (!currentUser) return;
 
     errorMessage.textContent = "";
     successMessage.textContent = "";
@@ -827,11 +862,15 @@
         ...item.data()
       }));
 
-      acceptedRequests = [
-        ...incomingRequests,
-        ...outgoingRequests
-      ].filter(request =>
-        request.status === "accepted"
+      // Combine both directions and remove duplicate request documents.
+      const allRequests = new Map();
+
+      [...incomingRequests, ...outgoingRequests].forEach(request => {
+        allRequests.set(request.id, request);
+      });
+
+      acceptedRequests = [...allRequests.values()].filter(
+        request => request.status === "accepted"
       );
 
       const pendingIncoming = incomingRequests.filter(
@@ -856,6 +895,8 @@
     } catch (error) {
 
       console.error("Loading requests error:", error);
+      console.error("Loading error code:", error.code);
+      console.error("Loading error message:", error.message);
 
       showEmpty(
         "We couldn't load your requests. Check your internet connection and Firestore permissions."
@@ -907,25 +948,22 @@
       );
 
       if (!accountSnapshot.exists()) {
+
         showEmpty("Your account could not be found.");
         return;
+
       }
 
-      const account = accountSnapshot.data();
-
-      if (
-        account.status !== "approved" ||
-        account.verified !== true
-      ) {
-        showEmpty("Your account is awaiting verification.");
-        return;
-      }
+      // No manual approval or verification check.
+      // An existing account document is enough to continue.
 
       await loadRequests();
 
     } catch (error) {
 
       console.error("Authentication error:", error);
+      console.error("Authentication error code:", error.code);
+      console.error("Authentication error message:", error.message);
 
       showEmpty("We couldn't verify your account.");
 

@@ -379,6 +379,10 @@
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 
+  // -----------------------------------------
+  // PAGE ELEMENTS
+  // -----------------------------------------
+
   const requestList = document.getElementById("requestList");
   const connectionCount = document.getElementById("connectionCount");
   const incomingCount = document.getElementById("incomingCount");
@@ -395,6 +399,10 @@
   let activeTab = "incoming";
   let actionInProgress = false;
 
+
+  // -----------------------------------------
+  // DISPLAY HELPERS
+  // -----------------------------------------
 
   function showEmpty(message) {
 
@@ -467,9 +475,12 @@
   }
 
 
+  // -----------------------------------------
+  // REQUEST CARDS
+  // -----------------------------------------
+
   async function createRequestCard(request, direction) {
 
-    // Always identify the other person relative to the signed-in user.
     const otherUserId =
       request.senderId === currentUser.uid
         ? request.receiverId
@@ -538,12 +549,20 @@
   }
 
 
+  // -----------------------------------------
+  // CONNECTION PAIR ID
+  // -----------------------------------------
+
   function makePairId(uid1, uid2) {
 
     return [uid1, uid2].sort().join("_");
 
   }
 
+
+  // -----------------------------------------
+  // ACCEPT CONNECTION
+  // -----------------------------------------
 
   async function acceptConnection(requestId) {
 
@@ -555,7 +574,7 @@
 
     return await runTransaction(db, async transaction => {
 
-      // READ 1: Get the connection request.
+      // Read the connection request.
       const requestSnapshot = await transaction.get(requestRef);
 
       if (!requestSnapshot.exists()) {
@@ -591,85 +610,22 @@
         pairId
       );
 
-      const senderProfileRef = doc(
-        db,
-        "profiles",
-        senderId
-      );
-
-      const receiverProfileRef = doc(
-        db,
-        "profiles",
-        receiverId
-      );
-
-      // READ 2: Check whether this connection pair already exists.
+      // Check whether this connection already exists.
       const pairSnapshot = await transaction.get(pairRef);
 
-      // READ 3 and READ 4: Get both student profiles.
-      const senderProfileSnapshot =
-        await transaction.get(senderProfileRef);
-
-      const receiverProfileSnapshot =
-        await transaction.get(receiverProfileRef);
-
-      if (
-        !senderProfileSnapshot.exists() ||
-        !receiverProfileSnapshot.exists()
-      ) {
-        throw new Error(
-          "One of the student profiles could not be found."
-        );
-      }
-
-      // All transaction reads are complete.
-      // We can now begin writing.
-
+      // Accept the request.
       transaction.update(requestRef, {
         status: "accepted",
         updatedAt: serverTimestamp()
       });
 
-      // Create the pair and increment counts only once.
+      // Create the connection pair only once.
       if (!pairSnapshot.exists()) {
 
         transaction.set(pairRef, {
           userIds: [senderId, receiverId].sort(),
           requestId: requestId,
           createdAt: serverTimestamp()
-        });
-
-        const senderProfile = senderProfileSnapshot.data();
-        const receiverProfile = receiverProfileSnapshot.data();
-
-        const existingSenderCount =
-          Number(senderProfile.connectionCount || 0);
-
-        const existingReceiverCount =
-          Number(receiverProfile.connectionCount || 0);
-
-        const senderCount =
-          Number.isInteger(existingSenderCount) &&
-          existingSenderCount >= 0
-            ? existingSenderCount
-            : 0;
-
-        const receiverCount =
-          Number.isInteger(existingReceiverCount) &&
-          existingReceiverCount >= 0
-            ? existingReceiverCount
-            : 0;
-
-        transaction.update(senderProfileRef, {
-          connectionCount: senderCount + 1,
-          connectionCountRequestId: requestId,
-          updatedAt: serverTimestamp()
-        });
-
-        transaction.update(receiverProfileRef, {
-          connectionCount: receiverCount + 1,
-          connectionCountRequestId: requestId,
-          updatedAt: serverTimestamp()
         });
 
         return "new-connection";
@@ -682,6 +638,10 @@
 
   }
 
+
+  // -----------------------------------------
+  // ACCEPT OR DECLINE REQUEST
+  // -----------------------------------------
 
   async function changeRequestStatus(
     requestId,
@@ -709,12 +669,12 @@
         if (result === "new-connection") {
 
           successMessage.textContent =
-            "Connection accepted! Both students' connection counts have increased.";
+            "Connection accepted! You can now connect privately.";
 
         } else if (result === "existing-connection") {
 
           successMessage.textContent =
-            "Connection accepted. The existing connection count was not increased again.";
+            "Connection accepted. Your existing connection is preserved.";
 
         } else {
 
@@ -748,7 +708,7 @@
 
       errorMessage.textContent =
         error.code === "permission-denied"
-          ? "Permission denied. Firebase rejected one of the operations. Open the browser console for the exact error."
+          ? "Permission denied. Firebase rejected this operation. Check your Firestore rules."
           : error.message || "We couldn't update this request. Please try again.";
 
       acceptButton.disabled = false;
@@ -762,6 +722,10 @@
 
   }
 
+
+  // -----------------------------------------
+  // RENDER REQUESTS
+  // -----------------------------------------
 
   async function renderRequests() {
 
@@ -820,6 +784,10 @@
   }
 
 
+  // -----------------------------------------
+  // LOAD REQUESTS FROM FIRESTORE
+  // -----------------------------------------
+
   async function loadRequests() {
 
     if (!currentUser) return;
@@ -862,7 +830,7 @@
         ...item.data()
       }));
 
-      // Combine both directions and remove duplicate request documents.
+      // Combine both directions and remove duplicate requests.
       const allRequests = new Map();
 
       [...incomingRequests, ...outgoingRequests].forEach(request => {
@@ -907,6 +875,10 @@
   }
 
 
+  // -----------------------------------------
+  // TAB BUTTONS
+  // -----------------------------------------
+
   document.querySelectorAll(".tabs button").forEach(button => {
 
     button.addEventListener("click", async () => {
@@ -926,11 +898,19 @@
   });
 
 
+  // -----------------------------------------
+  // REFRESH BUTTON
+  // -----------------------------------------
+
   document.getElementById("refreshButton").addEventListener(
     "click",
     loadRequests
   );
 
+
+  // -----------------------------------------
+  // AUTHENTICATION
+  // -----------------------------------------
 
   onAuthStateChanged(auth, async user => {
 

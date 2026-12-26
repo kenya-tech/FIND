@@ -454,6 +454,8 @@
 
         <a href="messages.html" class="header-link">Messages</a>
 
+        <a href="relationships.html" class="header-link">Relationships</a>
+
         <button id="logoutBtn" class="logout-btn">Log out ↗</button>
       </div>
     </header>
@@ -529,7 +531,7 @@
           <div class="card-bottom">Explore friendship →</div>
         </a>
 
-        <a href="discover.html?type=Relationship" class="discovery-card">
+        <a href="relationships.html" class="discovery-card">
           <div class="card-icon">💚</div>
           <h3>Relationships</h3>
           <p>Explore meaningful romantic connections in a separate, age-restricted space.</p>
@@ -579,7 +581,6 @@
       getDocs
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-
     const loading = document.getElementById("loading");
     const dashboard = document.getElementById("dashboard");
     const errorBox = document.getElementById("error");
@@ -591,14 +592,12 @@
     const notificationBadge = document.getElementById("notificationBadge");
     const statsMessage = document.getElementById("statsMessage");
 
-
     function showError(message) {
       loading.style.display = "none";
       dashboard.style.display = "none";
       errorBox.style.display = "block";
       errorMessage.textContent = message;
     }
-
 
     async function loadConnectionStats(userId) {
 
@@ -680,10 +679,7 @@
 
     }
 
-
-    // =========================================
     // AUTHENTICATION AND DASHBOARD LOADING
-    // =========================================
 
     onAuthStateChanged(auth, async (user) => {
 
@@ -758,10 +754,7 @@
 
     });
 
-
-    // =========================================
     // LOGOUT
-    // =========================================
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
 

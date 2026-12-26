@@ -64,6 +64,11 @@
       font-weight: 700;
     }
 
+    nav a:hover {
+      color: var(--dark);
+      text-decoration: underline;
+    }
+
     main {
       max-width: 1050px;
       margin: 35px auto;
@@ -530,6 +535,9 @@
   }
 
 
+  // Accept a request and create one unique connection.
+  // All related writes happen in one Firestore transaction.
+
   async function acceptConnection(requestId) {
 
     const requestRef = doc(
@@ -571,8 +579,6 @@
         pairId
       );
 
-      const pairSnapshot = await transaction.get(pairRef);
-
       const senderProfileRef = doc(
         db,
         "profiles",
@@ -585,6 +591,10 @@
         receiverId
       );
 
+      // Read every document before performing transaction writes.
+
+      const pairSnapshot = await transaction.get(pairRef);
+
       const senderProfileSnapshot =
         await transaction.get(senderProfileRef);
 
@@ -595,18 +605,25 @@
         !senderProfileSnapshot.exists() ||
         !receiverProfileSnapshot.exists()
       ) {
-        throw new Error("One of the student profiles could not be found.");
+        throw new Error(
+          "One of the student profiles could not be found."
+        );
       }
+
+      // Mark the request as accepted.
 
       transaction.update(requestRef, {
         status: "accepted",
         updatedAt: serverTimestamp()
       });
 
+      // Only create and count a connection if the pair is new.
+
       if (!pairSnapshot.exists()) {
 
         transaction.set(pairRef, {
           userIds: [senderId, receiverId].sort(),
+          requestId: requestId,
           createdAt: serverTimestamp()
         });
 
@@ -623,11 +640,13 @@
 
         transaction.update(senderProfileRef, {
           connectionCount: senderCount + 1,
+          connectionCountRequestId: requestId,
           updatedAt: serverTimestamp()
         });
 
         transaction.update(receiverProfileRef, {
           connectionCount: receiverCount + 1,
+          connectionCountRequestId: requestId,
           updatedAt: serverTimestamp()
         });
 
@@ -705,7 +724,7 @@
 
       errorMessage.textContent =
         error.code === "permission-denied"
-          ? "Permission denied. Your Firestore rules must be updated to allow secure connection counting."
+          ? "Permission denied. The Firestore rules must be updated before this action can work."
           : error.message || "We couldn't update this request. Please try again.";
 
       acceptButton.disabled = false;

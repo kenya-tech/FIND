@@ -381,6 +381,7 @@ const button = document.getElementById("saveButton");
 
 let currentUser = null;
 let existingProfile = false;
+let redirecting = false;
 
 
 function showMessage(text, type) {
@@ -513,7 +514,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 
-// Save or update profile.
+// Save or update profile and automatically redirect.
 form.addEventListener("submit", async event => {
 
   event.preventDefault();
@@ -524,6 +525,8 @@ form.addEventListener("submit", async event => {
     return;
 
   }
+
+  if (redirecting) return;
 
 
   const displayName =
@@ -549,6 +552,18 @@ form.addEventListener("submit", async event => {
 
     showMessage(
       "Please enter a display name of at least two characters.",
+      "error"
+    );
+
+    return;
+
+  }
+
+
+  if (!course || !year) {
+
+    showMessage(
+      "Please complete your course and year of study.",
       "error"
     );
 
@@ -625,13 +640,20 @@ form.addEventListener("submit", async event => {
 
 
     existingProfile = true;
+    redirecting = true;
 
-    button.textContent = "UPDATE MY PROFILE →";
+    button.textContent = "PROFILE SAVED!";
 
     showMessage(
-      "Your profile has been saved successfully! Your discovery dashboard is the next step.",
+      "Your profile has been saved successfully! Redirecting to your dashboard...",
       "success"
     );
+
+
+    // Automatically open the dashboard after successful saving.
+    setTimeout(() => {
+      window.location.href = "dashboard.html";
+    }, 1500);
 
 
   } catch (error) {
@@ -643,9 +665,10 @@ form.addEventListener("submit", async event => {
       "error"
     );
 
-  } finally {
-
     button.disabled = false;
+    button.textContent = existingProfile
+      ? "UPDATE MY PROFILE →"
+      : "SAVE MY PROFILE →";
 
   }
 

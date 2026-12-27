@@ -292,20 +292,23 @@
       }
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
 
-<header>
-  <div class="brand">LKC <span>FINDER</span></div>
-
-  <nav>
-    <a href="discover.html">Discover</a>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="messages.html">Messages</a>
-    <a href="relationships.html">Relationships</a>
-  </nav>
-</header>
+<header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html" aria-current="page">Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
 
 <main>
 
@@ -339,6 +342,7 @@
       <button class="active" data-tab="incoming">Incoming</button>
       <button data-tab="outgoing">Sent</button>
       <button data-tab="accepted">Connections</button>
+      <button data-tab="blocked">Blocked</button>
     </div>
 
     <button class="refresh" id="refreshButton">
@@ -363,6 +367,7 @@
 <script type="module">
 
   import { auth, db } from "./js/firebase.js";
+  import { loadBlocked, safetyActions, unblockStudent } from "./js/safety.js";
 
   import {
     onAuthStateChanged
@@ -401,6 +406,7 @@
 
   let activeTab = "incoming";
   let actionInProgress = false;
+  let blockedIds = new Set();
   let renderVersion = 0;
   const profileCache = new Map();
 
@@ -558,6 +564,14 @@
       card.appendChild(actions);
 
     }
+
+    card.appendChild(safetyActions({
+      me: currentUser.uid,
+      other: otherUserId,
+      name: profile?.displayName || "this student",
+      connected: request.status === "accepted",
+      onChange: () => loadRequests()
+    }));
 
     return card;
 
@@ -762,6 +776,37 @@
     const version = ++renderVersion;
     const tab = activeTab;
 
+    if (tab === "blocked") {
+      const rows = await Promise.all([...blockedIds].map(async uid => {
+        const profile = await getOtherProfile(uid);
+        const card = document.createElement("article");
+        card.className = "request-card";
+        const name = document.createElement("h3");
+        name.textContent = profile?.displayName || "LKC FINDER student";
+        const button = document.createElement("button");
+        button.className = "decline";
+        button.textContent = "Unblock";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            await unblockStudent(currentUser.uid, uid);
+            await loadRequests();
+          } catch (error) {
+            console.error(error);
+            button.disabled = false;
+            errorMessage.textContent = "Could not unblock. Please try again.";
+          }
+        });
+        card.append(name, button);
+        return card;
+      }));
+
+      if (version !== renderVersion) return;
+      if (rows.length) requestList.replaceChildren(...rows);
+      else showEmpty("You haven't blocked anyone.");
+      return;
+    }
+
     const requests =
       tab === "incoming" ? incomingRequests :
       tab === "outgoing" ? outgoingRequests :
@@ -840,6 +885,11 @@
         id: item.id,
         ...item.data()
       }));
+
+      blockedIds = await loadBlocked(currentUser.uid);
+      const allowed = request => !blockedIds.has(request.senderId) && !blockedIds.has(request.receiverId);
+      incomingRequests = incomingRequests.filter(allowed);
+      outgoingRequests = outgoingRequests.filter(allowed);
 
       const allRequests = new Map();
 
@@ -960,5 +1010,6 @@
 
 </script>
 
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>

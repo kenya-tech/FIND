@@ -334,21 +334,22 @@ nav a.active {
   }
 }
 </style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
 
-<header>
-  <div class="brand">LKC FINDER</div>
-
-  <nav>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="discover.html">Discover</a>
-    <a href="requests.html">Requests</a>
-    <a href="messages.html" class="active">Messages</a>
-    <a href="relationships.html">Relationships</a>
-  </nav>
-</header>
+<header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html">Requests</a>
+      <a href="messages.html" aria-current="page">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
 
 <main class="page">
 
@@ -374,6 +375,7 @@ nav a.active {
           <h2 id="chatName">Choose a connection</h2>
           <p id="chatSubtitle">Your private conversations appear here.</p>
         </div>
+        <div id="safetyArea"></div>
       </div>
 
       <div id="messagesList">
@@ -406,6 +408,7 @@ nav a.active {
 <script type="module">
 
 import { auth, db } from "./js/firebase.js";
+import { safetyActions } from "./js/safety.js";
 
 import {
   onAuthStateChanged
@@ -651,6 +654,14 @@ async function openConversation(contact) {
 
   chatAvatar.textContent = initials(contact.name);
 
+  document.getElementById("safetyArea").replaceChildren(safetyActions({
+    me: currentUser.uid,
+    other: contact.uid,
+    name: contact.name,
+    connected: true,
+    onChange: () => window.location.reload()
+  }));
+
   messagesList.innerHTML =
     '<div class="empty">Loading conversation...</div>';
 
@@ -872,7 +883,9 @@ messageForm.addEventListener("submit", async event => {
     console.error("Send message error:", error);
 
     showStatus(
-      error.message || "Message could not be sent. Please try again.",
+      error.code === "permission-denied"
+        ? "Message not sent. This connection may no longer be available."
+        : error.message || "Message could not be sent. Please try again.",
       "error"
     );
 
@@ -937,5 +950,6 @@ onAuthStateChanged(auth, async user => {
 
 </script>
 
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>

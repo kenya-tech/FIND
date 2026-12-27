@@ -18,6 +18,12 @@ service cloud.firestore {
         ).data.get("status", "") != "blocked";
     }
 
+    // True if either student has blocked the other.
+    function blockedBetween(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(a + "_" + b))
+        || exists(/databases/$(database)/documents/blocks/$(b + "_" + a));
+    }
+
     // Admin records are created only in the Firebase console.
     function isAdmin() {
       return request.auth != null
@@ -273,6 +279,24 @@ service cloud.firestore {
     }
 
 
+    function validDisconnectCount(userId) {
+
+      let link = get(requestPath(request.resource.data.connectionCountRequestId)).data;
+      let connectionPath = pairPath(link.senderId, link.receiverId);
+
+      return request.auth.uid in [link.senderId, link.receiverId]
+        && userId in [link.senderId, link.receiverId]
+        && exists(connectionPath)
+        && !existsAfter(connectionPath)
+        && request.resource.data.connectionCount
+          == resource.data.get("connectionCount", 0) - 1
+        && request.resource.data.connectionCount >= 0
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["connectionCount", "connectionCountRequestId", "updatedAt"])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+
     // =========================================
     // USER ACCOUNTS
     // =========================================
@@ -464,6 +488,10 @@ service cloud.firestore {
           .hasOnly(["relationshipProfile"])
         && !("relationshipProfile" in request.resource.data);
 
+      // LOWER BOTH COUNTS WHILE DISCONNECTING
+      allow update: if isApprovedUser()
+        && validDisconnectCount(userId);
+
       // ADMIN CORRECTS CONNECTION COUNTS
       allow update: if isApprovedUser()
         && isAdmin()
@@ -503,6 +531,43 @@ service cloud.firestore {
 
     match /admins/{userId} {
       allow get: if request.auth != null && request.auth.uid == userId;
+    }
+
+
+    // =========================================
+    // BLOCKS AND REPORTS
+    // =========================================
+
+    match /blocks/{blockId} {
+      allow read: if request.auth != null
+        && resource.data.blockerId == request.auth.uid;
+
+      allow create: if isApprovedUser()
+        && request.resource.data.keys().hasOnly(["blockerId", "blockedId", "createdAt"])
+        && request.resource.data.blockerId == request.auth.uid
+        && request.resource.data.blockedId is string
+        && request.resource.data.blockedId != request.auth.uid
+        && blockId == request.auth.uid + "_" + request.resource.data.blockedId
+        && request.resource.data.createdAt == request.time;
+
+      allow delete: if request.auth != null
+        && resource.data.blockerId == request.auth.uid;
+    }
+
+    // One report per reporter and student. Read them in the Firebase console.
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+
+      allow create: if isApprovedUser()
+        && request.resource.data.keys().hasOnly(
+          ["reporterId", "reportedId", "reason", "details", "createdAt"])
+        && request.resource.data.reporterId == request.auth.uid
+        && reportId == request.auth.uid + "_" + request.resource.data.reportedId
+        && request.resource.data.reason in
+          ["harassment", "spam", "fake", "inappropriate", "other"]
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.createdAt == request.time;
     }
 
 
@@ -575,6 +640,8 @@ service cloud.firestore {
 
         && request.resource.data.status == "pending"
 
+        && !blockedBetween(request.auth.uid, request.resource.data.receiverId)
+
         && (
           request.resource.data.connectionType != "Relationship"
           || (
@@ -629,6 +696,8 @@ service cloud.firestore {
             && resource.data.status == "pending"
             && request.resource.data.status == "accepted"
 
+            && !blockedBetween(resource.data.senderId, resource.data.receiverId)
+
             && (
               resource.data.connectionType != "Relationship"
               || (
@@ -665,6 +734,7 @@ service cloud.firestore {
 
             // A declined request can be sent again after a day.
             && request.time > resource.data.updatedAt + duration.value(24, "h")
+            && !blockedBetween(resource.data.senderId, resource.data.receiverId)
 
             && (
               resource.data.connectionType != "Relationship"
@@ -685,7 +755,13 @@ service cloud.firestore {
 
         );
 
-      allow delete: if false;
+      // Only an accepted request, and only while disconnecting. Declined
+      // requests stay, so the 24-hour wait cannot be skipped.
+      allow delete: if isApprovedUser()
+        && (request.auth.uid == resource.data.senderId
+          || request.auth.uid == resource.data.receiverId)
+        && resource.data.status == "accepted"
+        && !existsAfter(pairPath(resource.data.senderId, resource.data.receiverId));
     }
 
 
@@ -749,7 +825,11 @@ service cloud.firestore {
         && validPairCreation();
 
 
-      allow update, delete: if false;
+      allow update: if false;
+
+      // Either member can disconnect.
+      allow delete: if isApprovedUser()
+        && request.auth.uid in resource.data.userIds;
 
 
       // =========================================
@@ -788,6 +868,10 @@ service cloud.firestore {
           ])
 
           && request.resource.data.senderId == request.auth.uid
+
+          && !blockedBetween(
+            get(/databases/$(database)/documents/connectionPairs/$(pairDocumentId)).data.userIds[0],
+            get(/databases/$(database)/documents/connectionPairs/$(pairDocumentId)).data.userIds[1])
 
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0

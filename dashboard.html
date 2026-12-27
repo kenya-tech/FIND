@@ -429,6 +429,8 @@
       }
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
@@ -443,22 +445,17 @@
 
   <div id="dashboard" style="display:none;">
 
-    <header>
-      <div class="brand">LKC <span>FINDER</span></div>
-
-      <div class="header-right">
-        <a href="requests.html" class="header-link">
-          Requests
-          <span id="notificationBadge" class="notification-badge"></span>
-        </a>
-
-        <a href="messages.html" class="header-link">Messages</a>
-
-        <a href="relationships.html" class="header-link">Relationships</a>
-
-        <button id="logoutBtn" class="logout-btn">Log out ↗</button>
-      </div>
-    </header>
+    <header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html">Requests <span id="notificationBadge" class="notification-badge"></span></a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
 
     <main>
 

@@ -1,0 +1,803 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================
+    // USER ACCESS
+    // =========================================
+
+    function isApprovedUser() {
+      return request.auth != null
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        // Set users/{uid}.status to "blocked" in the console to ban a student.
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.get("status", "") != "blocked";
+    }
+
+    // Admin records are created only in the Firebase console.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function relationshipPath(userId) {
+      return /databases/$(database)/documents/relationshipProfiles/$(userId);
+    }
+
+    // Confirmed adult who saved preferences (visible or hidden).
+    function optedIn(userId) {
+      return exists(relationshipPath(userId))
+        && get(relationshipPath(userId)).data.adultConfirmed == true;
+    }
+
+    // Confirmed adult who is currently visible.
+    function discoverable(userId) {
+      return optedIn(userId)
+        && get(relationshipPath(userId)).data.visible == true;
+    }
+
+    function isApprovedUserId(userId) {
+      return exists(
+        /databases/$(database)/documents/users/$(userId)
+      );
+    }
+
+
+    // =========================================
+    // CONNECTION HELPERS
+    // =========================================
+
+    function validConnectionType(connectionType) {
+      return connectionType in [
+        "Education",
+        "Friendship",
+        "Professional",
+        "Relationship"
+      ];
+    }
+
+    function bothUsersSelectedCategory(
+      senderId,
+      receiverId,
+      connectionType
+    ) {
+      return exists(
+          /databases/$(database)/documents/profiles/$(senderId)
+        )
+        && exists(
+          /databases/$(database)/documents/profiles/$(receiverId)
+        )
+        && get(
+          /databases/$(database)/documents/profiles/$(senderId)
+        ).data.connectionTypes.hasAny([connectionType])
+        && get(
+          /databases/$(database)/documents/profiles/$(receiverId)
+        ).data.connectionTypes.hasAny([connectionType]);
+    }
+
+    function pairId(userA, userB) {
+      return userA < userB
+        ? userA + "_" + userB
+        : userB + "_" + userA;
+    }
+
+    function pairPath(userA, userB) {
+      return /databases/$(database)/documents/connectionPairs/$(pairId(userA, userB));
+    }
+
+    function requestPath(requestId) {
+      return /databases/$(database)/documents/connectionRequests/$(requestId);
+    }
+
+
+    // =========================================
+    // VALIDATE RELATIONSHIP PREFERENCES
+    // =========================================
+
+    function validRelationshipProfile(rp) {
+
+      let answers = rp.answers;
+
+      return rp is map
+
+        && rp.keys().hasOnly([
+          "intent",
+          "answers",
+          "visible",
+          "adultConfirmed",
+          "updatedAt"
+        ])
+
+        && rp.keys().hasAll([
+          "intent",
+          "answers",
+          "visible",
+          "adultConfirmed",
+          "updatedAt"
+        ])
+
+        && rp.intent in [
+          "serious",
+          "getting_to_know",
+          "friendship_first",
+          "unsure"
+        ]
+
+        && answers is map
+        && answers.size() >= 3
+        && answers.size() <= 5
+
+        && answers.keys().hasOnly([
+          "communication",
+          "values",
+          "lifestyle",
+          "priorities",
+          "qualityTime"
+        ])
+
+        && (
+          !("communication" in answers)
+          || answers.communication in [
+            "frequent",
+            "balanced",
+            "quality"
+          ]
+        )
+
+        && (
+          !("values" in answers)
+          || answers.values in [
+            "trust",
+            "growth",
+            "faith",
+            "respect"
+          ]
+        )
+
+        && (
+          !("lifestyle" in answers)
+          || answers.lifestyle in [
+            "social",
+            "quiet",
+            "mixed"
+          ]
+        )
+
+        && (
+          !("priorities" in answers)
+          || answers.priorities in [
+            "career",
+            "balance",
+            "connection"
+          ]
+        )
+
+        && (
+          !("qualityTime" in answers)
+          || answers.qualityTime in [
+            "activities",
+            "conversation",
+            "simple",
+            "variety"
+          ]
+        )
+
+        && rp.visible is bool
+        && rp.adultConfirmed == true
+        && rp.updatedAt == request.time;
+    }
+
+
+    // =========================================
+    // VALIDATE CONNECTION PAIR CREATION
+    // =========================================
+
+    function validPairCreation() {
+
+      let requestId = request.resource.data.requestId;
+      let oldRequest = get(requestPath(requestId));
+      let newRequest = getAfter(requestPath(requestId));
+
+      return requestId is string
+        && exists(requestPath(requestId))
+        && oldRequest.data.status == "pending"
+        && newRequest.data.status == "accepted"
+        && newRequest.data.receiverId == request.auth.uid
+        && newRequest.data.senderId in request.resource.data.userIds
+        && newRequest.data.receiverId in request.resource.data.userIds
+        && request.resource.data.userIds.size() == 2
+        && request.resource.data.userIds[0]
+          < request.resource.data.userIds[1]
+        && request.resource.data.userIds.hasAll([
+          newRequest.data.senderId,
+          newRequest.data.receiverId
+        ])
+        && request.resource.data.requestId == requestId;
+    }
+
+
+    // =========================================
+    // VALIDATE CONNECTION COUNT UPDATE
+    // =========================================
+
+    function validConnectionCountUpdate(userId) {
+
+      let requestId = request.resource.data.connectionCountRequestId;
+
+      let oldRequest = get(requestPath(requestId));
+      let newRequest = getAfter(requestPath(requestId));
+
+      let senderId = newRequest.data.senderId;
+      let receiverId = newRequest.data.receiverId;
+
+      let connectionPath = pairPath(senderId, receiverId);
+      let newPair = getAfter(connectionPath);
+
+      return requestId is string
+        && receiverId == request.auth.uid
+
+        && exists(requestPath(requestId))
+        && oldRequest.data.status == "pending"
+        && newRequest.data.status == "accepted"
+
+        && isApprovedUserId(senderId)
+        && isApprovedUserId(receiverId)
+
+        && (userId == senderId || userId == receiverId)
+
+        && !exists(connectionPath)
+        && existsAfter(connectionPath)
+
+        && newPair.data.requestId == requestId
+        && newPair.data.userIds.hasAll([
+          senderId,
+          receiverId
+        ])
+
+        && request.resource.data.connectionCount is int
+        && request.resource.data.connectionCount
+          == resource.data.get("connectionCount", 0) + 1
+
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            "connectionCount",
+            "connectionCountRequestId",
+            "updatedAt"
+          ])
+
+        && request.resource.data.updatedAt == request.time;
+    }
+
+
+    // =========================================
+    // USER ACCOUNTS
+    // =========================================
+
+    match /users/{userId} {
+
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+
+        && request.resource.data.keys().hasOnly([
+          "username",
+          "normalizedUsername",
+          "status",
+          "verified",
+          "createdAt"
+        ])
+
+        && request.resource.data.keys().hasAll([
+          "username",
+          "normalizedUsername",
+          "status",
+          "verified",
+          "createdAt"
+        ])
+
+        && request.resource.data.status == "approved"
+        && request.resource.data.verified == true
+        && request.resource.data.createdAt == request.time
+
+        && request.resource.data.username is string
+        && request.resource.data.normalizedUsername is string;
+
+      allow update, delete: if false;
+    }
+
+
+    // =========================================
+    // STUDENT PROFILES
+    // =========================================
+
+    match /profiles/{userId} {
+
+      allow read: if isApprovedUser();
+
+
+      // CREATE PROFILE
+
+      allow create: if isApprovedUser()
+        && request.auth.uid == userId
+
+        && request.resource.data.keys().hasAll([
+          "displayName",
+          "course",
+          "year",
+          "bio",
+          "interests",
+          "connectionTypes",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.keys().hasOnly([
+          "displayName",
+          "course",
+          "year",
+          "bio",
+          "interests",
+          "connectionTypes",
+          "connectionCount",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 30
+
+        && request.resource.data.course is string
+        && request.resource.data.year is string
+
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 300
+
+        && request.resource.data.interests is list
+        && request.resource.data.interests.size() >= 1
+        && request.resource.data.interests.size() <= 5
+
+        && request.resource.data.connectionTypes is list
+        && request.resource.data.connectionTypes.size() >= 1
+        && request.resource.data.connectionTypes.size() <= 4
+
+        && (
+          !("connectionCount" in request.resource.data)
+          || request.resource.data.connectionCount == 0
+        )
+
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+
+      // UPDATE PROFILE
+
+      allow update: if isApprovedUser()
+
+        && request.resource.data.keys().hasAll([
+          "displayName",
+          "course",
+          "year",
+          "bio",
+          "interests",
+          "connectionTypes",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.keys().hasOnly([
+          "displayName",
+          "course",
+          "year",
+          "bio",
+          "interests",
+          "connectionTypes",
+          "connectionCount",
+          "connectionCountRequestId",
+          "relationshipProfile",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.createdAt == resource.data.createdAt
+
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 30
+
+        && request.resource.data.course is string
+        && request.resource.data.year is string
+
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 300
+
+        && request.resource.data.interests is list
+        && request.resource.data.interests.size() >= 1
+        && request.resource.data.interests.size() <= 5
+
+        && request.resource.data.connectionTypes is list
+        && request.resource.data.connectionTypes.size() >= 1
+        && request.resource.data.connectionTypes.size() <= 4
+
+        && (
+
+          // NORMAL PROFILE EDITING
+
+          (
+            request.auth.uid == userId
+
+            && request.resource.data.updatedAt == request.time
+
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                "displayName",
+                "course",
+                "year",
+                "bio",
+                "interests",
+                "connectionTypes",
+                "updatedAt"
+              ])
+          )
+
+          ||
+
+          // CONNECTION COUNT UPDATE
+
+          (
+            validConnectionCountUpdate(userId)
+          )
+
+        );
+
+
+      // REMOVE OLD RELATIONSHIP ANSWERS FROM THE PUBLIC PROFILE
+      allow update: if isApprovedUser()
+        && (request.auth.uid == userId || isAdmin())
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["relationshipProfile"])
+        && !("relationshipProfile" in request.resource.data);
+
+      // ADMIN CORRECTS CONNECTION COUNTS
+      allow update: if isApprovedUser()
+        && isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["connectionCount"])
+        && request.resource.data.connectionCount is int;
+
+      allow delete: if false;
+    }
+
+
+    // =========================================
+    // RELATIONSHIP PREFERENCES (PRIVATE)
+    // =========================================
+
+    match /relationshipProfiles/{userId} {
+
+      // Your own, or a visible adult's while you are visible too.
+      allow read: if isApprovedUser()
+        && (
+          request.auth.uid == userId
+          || isAdmin()
+          || (
+            resource.data.visible == true
+            && resource.data.adultConfirmed == true
+            && discoverable(request.auth.uid)
+          )
+        );
+
+      allow create, update: if isApprovedUser()
+        && (request.auth.uid == userId || isAdmin())
+        && validRelationshipProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+
+    match /admins/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+    }
+
+
+    // =========================================
+    // CONNECTION REQUESTS
+    // =========================================
+
+    match /connectionRequests/{requestId} {
+
+      // READ SINGLE REQUEST
+
+      allow get: if isApprovedUser()
+        && (
+          resource == null
+          || request.auth.uid == resource.data.senderId
+          || request.auth.uid == resource.data.receiverId
+        );
+
+
+      // LIST REQUESTS
+
+      // The admin migration page recounts connections.
+      allow list: if isApprovedUser() && isAdmin();
+
+      allow list: if isApprovedUser()
+        && (
+          request.auth.uid == resource.data.senderId
+          || request.auth.uid == resource.data.receiverId
+        );
+
+
+      // CREATE REQUEST
+
+      allow create: if isApprovedUser()
+
+        && request.resource.data.keys().hasOnly([
+          "senderId",
+          "receiverId",
+          "connectionType",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.keys().hasAll([
+          "senderId",
+          "receiverId",
+          "connectionType",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+
+        && request.resource.data.senderId == request.auth.uid
+
+        && request.resource.data.receiverId is string
+        && request.resource.data.receiverId != request.auth.uid
+
+        && isApprovedUserId(request.resource.data.receiverId)
+
+        && validConnectionType(
+          request.resource.data.connectionType
+        )
+
+        && bothUsersSelectedCategory(
+          request.resource.data.senderId,
+          request.resource.data.receiverId,
+          request.resource.data.connectionType
+        )
+
+        && request.resource.data.status == "pending"
+
+        && (
+          request.resource.data.connectionType != "Relationship"
+          || (
+            discoverable(request.auth.uid)
+            && discoverable(request.resource.data.receiverId)
+          )
+        )
+
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+
+        && requestId == request.resource.data.senderId
+          + "_"
+          + request.resource.data.receiverId
+          + "_"
+          + request.resource.data.connectionType;
+
+
+      // ACCEPT, REJECT OR RESEND REQUEST
+
+      allow update: if isApprovedUser()
+
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            "status",
+            "updatedAt"
+          ])
+
+        && request.resource.data.senderId == resource.data.senderId
+        && request.resource.data.receiverId == resource.data.receiverId
+        && request.resource.data.connectionType == resource.data.connectionType
+        && request.resource.data.createdAt == resource.data.createdAt
+
+        && request.resource.data.updatedAt == request.time
+
+        && (
+
+          // REJECT
+
+          (
+            request.auth.uid == resource.data.receiverId
+            && resource.data.status == "pending"
+            && request.resource.data.status == "rejected"
+          )
+
+          ||
+
+          // ACCEPT
+
+          (
+            request.auth.uid == resource.data.receiverId
+            && resource.data.status == "pending"
+            && request.resource.data.status == "accepted"
+
+            && (
+              resource.data.connectionType != "Relationship"
+              || (
+                optedIn(resource.data.senderId)
+                && optedIn(resource.data.receiverId)
+              )
+            )
+
+            && (
+              exists(
+                pairPath(
+                  resource.data.senderId,
+                  resource.data.receiverId
+                )
+              )
+
+              || existsAfter(
+                pairPath(
+                  resource.data.senderId,
+                  resource.data.receiverId
+                )
+              )
+            )
+          )
+
+          ||
+
+          // RESEND REJECTED REQUEST
+
+          (
+            request.auth.uid == resource.data.senderId
+            && resource.data.status == "rejected"
+            && request.resource.data.status == "pending"
+
+            // A declined request can be sent again after a day.
+            && request.time > resource.data.updatedAt + duration.value(24, "h")
+
+            && (
+              resource.data.connectionType != "Relationship"
+              || (
+                discoverable(resource.data.senderId)
+                && discoverable(resource.data.receiverId)
+              )
+            )
+
+            && isApprovedUserId(resource.data.receiverId)
+
+            && bothUsersSelectedCategory(
+              resource.data.senderId,
+              resource.data.receiverId,
+              resource.data.connectionType
+            )
+          )
+
+        );
+
+      allow delete: if false;
+    }
+
+
+    // =========================================
+    // CONNECTION PAIRS
+    // =========================================
+
+    match /connectionPairs/{pairDocumentId} {
+
+      // BOTH MEMBERS CAN READ THEIR PAIR
+
+      allow get: if isApprovedUser()
+        && pairDocumentId.matches(
+          "(^|.*_)" + request.auth.uid + "(_.*|$)"
+        );
+
+      allow list: if false;
+
+
+      // CREATE CONNECTION PAIR
+
+      allow create: if isApprovedUser()
+
+        && request.resource.data.keys().hasOnly([
+          "userIds",
+          "requestId",
+          "createdAt"
+        ])
+
+        && request.resource.data.keys().hasAll([
+          "userIds",
+          "requestId",
+          "createdAt"
+        ])
+
+        && request.resource.data.userIds is list
+        && request.resource.data.userIds.size() == 2
+
+        && request.resource.data.userIds[0]
+          < request.resource.data.userIds[1]
+
+        && pairDocumentId ==
+          request.resource.data.userIds[0]
+          + "_"
+          + request.resource.data.userIds[1]
+
+        && request.resource.data.userIds.hasAny([
+          request.auth.uid
+        ])
+
+        && isApprovedUserId(
+          request.resource.data.userIds[0]
+        )
+
+        && isApprovedUserId(
+          request.resource.data.userIds[1]
+        )
+
+        && request.resource.data.createdAt == request.time
+
+        && validPairCreation();
+
+
+      allow update, delete: if false;
+
+
+      // =========================================
+      // PRIVATE MESSAGES
+      // =========================================
+
+      match /messages/{messageId} {
+
+        allow read: if isApprovedUser()
+          && exists(
+            /databases/$(database)/documents/connectionPairs/$(pairDocumentId)
+          )
+          && request.auth.uid in get(
+            /databases/$(database)/documents/connectionPairs/$(pairDocumentId)
+          ).data.userIds;
+
+
+        allow create: if isApprovedUser()
+          && exists(
+            /databases/$(database)/documents/connectionPairs/$(pairDocumentId)
+          )
+          && request.auth.uid in get(
+            /databases/$(database)/documents/connectionPairs/$(pairDocumentId)
+          ).data.userIds
+
+          && request.resource.data.keys().hasOnly([
+            "senderId",
+            "text",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasAll([
+            "senderId",
+            "text",
+            "createdAt"
+          ])
+
+          && request.resource.data.senderId == request.auth.uid
+
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+
+          && request.resource.data.createdAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
+  }
+}

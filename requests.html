@@ -303,6 +303,7 @@
     <a href="discover.html">Discover</a>
     <a href="dashboard.html">Dashboard</a>
     <a href="messages.html">Messages</a>
+    <a href="relationships.html">Relationships</a>
   </nav>
 </header>
 
@@ -376,6 +377,7 @@
     where,
     updateDoc,
     serverTimestamp,
+    increment,
     runTransaction
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -399,6 +401,8 @@
 
   let activeTab = "incoming";
   let actionInProgress = false;
+  let renderVersion = 0;
+  const profileCache = new Map();
 
 
   // -----------------------------------------
@@ -430,7 +434,7 @@
   }
 
 
-  async function getOtherProfile(uid) {
+  async function fetchProfile(uid) {
 
     try {
 
@@ -438,21 +442,31 @@
         doc(db, "profiles", uid)
       );
 
-      if (!snapshot.exists()) {
-        return null;
-      }
-
-      return snapshot.data();
+      return snapshot.exists() ? snapshot.data() : null;
 
     } catch (error) {
 
       console.error("Profile lookup error:", error);
+      profileCache.delete(uid);
       return null;
 
     }
 
   }
 
+
+  function getOtherProfile(uid) {
+
+    if (!profileCache.has(uid)) {
+      profileCache.set(uid, fetchProfile(uid));
+    }
+
+    return profileCache.get(uid);
+
+  }
+
+
+  
 
   function getUniqueConnectionCount() {
 
@@ -565,7 +579,7 @@
   // ACCEPT CONNECTION
   // -----------------------------------------
 
-  async function acceptConnection(requestId) {
+  async function acceptConnection(requestId, updateCounts = true) {
 
     const requestRef = doc(
       db,
@@ -625,6 +639,16 @@
           createdAt: serverTimestamp()
         });
 
+        if (updateCounts) {
+          for (const uid of [senderId, receiverId]) {
+            transaction.update(doc(db, "profiles", uid), {
+              connectionCount: increment(1),
+              connectionCountRequestId: requestId,
+              updatedAt: serverTimestamp()
+            });
+          }
+        }
+
         return "new-connection";
 
       }
@@ -661,7 +685,15 @@
 
       if (newStatus === "accepted") {
 
-        const result = await acceptConnection(requestId);
+        let result;
+
+        try {
+          result = await acceptConnection(requestId);
+        } catch (error) {
+          if (error.code !== "permission-denied") throw error;
+          // An unusual profile must not stop the connection itself.
+          result = await acceptConnection(requestId, false);
+        }
 
         if (result === "new-connection") {
 
@@ -695,7 +727,7 @@
 
       }
 
-      await loadRequests();
+      await loadRequests(true);
 
     } catch (error) {
 
@@ -705,7 +737,7 @@
 
       errorMessage.textContent =
         error.code === "permission-denied"
-          ? "Permission denied. Firebase rejected this operation. Check your Firestore rules."
+          ? "This could not be done. For a relationship request, first save your preferences on the Relationships page."
           : error.message || "We couldn't update this request. Please try again.";
 
       acceptButton.disabled = false;
@@ -726,23 +758,14 @@
 
   async function renderRequests() {
 
-    requestList.innerHTML = "";
+    // A newer call makes this one stop, so tabs never mix.
+    const version = ++renderVersion;
+    const tab = activeTab;
 
-    let requests = [];
-
-    if (activeTab === "incoming") {
-
-      requests = incomingRequests;
-
-    } else if (activeTab === "outgoing") {
-
-      requests = outgoingRequests;
-
-    } else {
-
-      requests = acceptedRequests;
-
-    }
+    const requests =
+      tab === "incoming" ? incomingRequests :
+      tab === "outgoing" ? outgoingRequests :
+      acceptedRequests;
 
     if (requests.length === 0) {
 
@@ -752,45 +775,36 @@
         accepted: "You don't have accepted connections yet."
       };
 
-      showEmpty(messages[activeTab]);
+      showEmpty(messages[tab]);
       return;
 
     }
 
-    for (const request of requests) {
+    const cards = await Promise.all(
+      requests.map(request => createRequestCard(request, tab))
+    );
 
-      let direction;
+    if (version !== renderVersion) return;
 
-      if (activeTab === "incoming") {
-        direction = "incoming";
-      } else if (activeTab === "outgoing") {
-        direction = "outgoing";
-      } else {
-        direction = "accepted";
-      }
-
-      const card = await createRequestCard(
-        request,
-        direction
-      );
-
-      requestList.appendChild(card);
-
-    }
+    requestList.replaceChildren(...cards);
 
   }
+
+
 
 
   // -----------------------------------------
   // LOAD REQUESTS FROM FIRESTORE
   // -----------------------------------------
 
-  async function loadRequests() {
+  async function loadRequests(keepMessage) {
 
     if (!currentUser) return;
 
     errorMessage.textContent = "";
-    successMessage.textContent = "";
+
+    // The Refresh button passes a click event, not true.
+    if (keepMessage !== true) successMessage.textContent = "";
 
     requestList.innerHTML =
       '<div class="empty">Loading your connections...</div>';

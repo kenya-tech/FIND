@@ -566,6 +566,7 @@
   <script type="module">
 
     import { auth, db } from "./js/firebase.js";
+    import { loadOwnRelationship } from "./js/relationship-store.js";
 
     import {
       onAuthStateChanged,
@@ -709,6 +710,10 @@
         }
 
         const profile = profileSnapshot.data();
+
+        // Background tidy-up; a failure must not block the dashboard.
+        loadOwnRelationship(user.uid, profile)
+          .catch(error => console.error("Preference move failed:", error));
 
         document.getElementById("welcomeName").textContent =
           (profile.displayName || "Student").split(" ")[0];

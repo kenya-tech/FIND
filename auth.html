@@ -191,7 +191,7 @@ function friendlyError(error) {
   const code=error.code||"";
 
   if(code==="auth/email-already-in-use")
-    return "That username is already taken. Please choose another.";
+    return "That username is already taken. If it is yours, use Login instead.";
 
   if(code==="auth/invalid-credential" || code==="auth/user-not-found" || code==="auth/wrong-password")
     return "Incorrect username or password.";
@@ -295,11 +295,16 @@ $("loginForm").addEventListener("submit",async event=>{
     const userRef=doc(db,"users",credential.user.uid);
     const userSnapshot=await getDoc(userRef);
 
-    if(!userSnapshot.exists()) {
-      showMessage("Your account record could not be found. Please contact support.");
-      setLoading("loginButton",false,"LOGIN →");
-      return;
-    }
+    // Repair a sign-up that stopped before the account record was saved.
+if(!userSnapshot.exists()) {
+await setDoc(userRef,{
+username:username,
+normalizedUsername:username,
+status:"approved",
+verified:true,
+createdAt:serverTimestamp()
+});
+}
 
     const profileSnapshot=await getDoc(
       doc(db,"profiles",credential.user.uid)

@@ -61,19 +61,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 15px}
  .intro h1{font-size:25px}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
 
-<header>
-  <div class="brand">LKC <span>FINDER</span></div>
-  <nav class="nav-links">
-    <a href="requests.html">My Requests</a>
-    <a href="messages.html">Messages</a>
-    <a href="relationships.html">Relationships</a>
-    <a href="dashboard.html">Dashboard</a>
-  </nav>
-</header>
+<header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html" aria-current="page">Discover</a>
+      <a href="requests.html">Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
 
 <main>
   <section class="intro">
@@ -92,6 +96,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 15px}
   <input type="search" id="searchInput" class="search"
     placeholder="Search by name, course or interest...">
 
+  <div class="filter-row">
+    <select id="courseFilter" aria-label="Course"><option value="">All courses</option></select>
+    <select id="yearFilter" aria-label="Year of study"><option value="">All years</option></select>
+    <select id="interestFilter" aria-label="Interest"><option value="">All interests</option></select>
+    <select id="sortSelect" aria-label="Sort by">
+      <option value="suggested">Suggested for you</option>
+      <option value="recent">Recently joined</option>
+      <option value="name">Name (A to Z)</option>
+    </select>
+  </div>
+
   <div class="results-heading">
     <h2 id="sectionTitle">Students</h2>
     <span id="resultCount">Loading...</span>
@@ -100,6 +115,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 15px}
   <section class="grid" id="studentGrid">
     <div class="empty">Finding students...</div>
   </section>
+
+  <button type="button" class="show-more" id="showMore" hidden>Show more students</button>
 
   <div class="notice">
     <strong>🔒 Your privacy matters.</strong>
@@ -113,6 +130,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 15px}
 
 <script type="module">
 import { auth, db } from "./js/firebase.js";
+import { loadBlocked, safetyActions } from "./js/safety.js";
 
 import {
   onAuthStateChanged
@@ -141,6 +159,36 @@ const allowedTypes = [
 ];
 
 let students = [];
+const PAGE_SIZE = 12;
+let visibleCount = PAGE_SIZE;
+const courseFilter = document.getElementById("courseFilter");
+const yearFilter = document.getElementById("yearFilter");
+const interestFilter = document.getElementById("interestFilter");
+const sortSelect = document.getElementById("sortSelect");
+const showMore = document.getElementById("showMore");
+
+// What two students share. Used only to order suggestions.
+function shared(student) {
+  const mine = ownProfile.interests || [];
+  const interests = (student.interests || []).filter(i => mine.includes(i)).length;
+  const course = student.course && student.course !== "Other" && student.course === ownProfile.course;
+  const year = student.year && student.year !== "Other" && student.year === ownProfile.year;
+  const reasons = [];
+  if (interests) reasons.push(`${interests} shared interest${interests === 1 ? "" : "s"}`);
+  if (course) reasons.push("same course");
+  if (year) reasons.push("same year");
+  return { score: interests * 3 + (course ? 2 : 0) + (year ? 1 : 0), reasons };
+}
+
+const joined = student => student.createdAt?.toMillis?.() || 0;
+
+function fillFilters() {
+  const options = (select, values) => [...new Set(values.filter(Boolean))].sort()
+    .forEach(value => select.add(new Option(value, value)));
+  options(courseFilter, students.map(s => s.course));
+  options(yearFilter, students.map(s => s.year));
+  options(interestFilter, students.flatMap(s => s.interests || []));
+}
 let selectedType = "all";
 let currentUser = null;
 let ownProfile = null;
@@ -200,6 +248,23 @@ function createStudentCard(student) {
 
   card.append(name, meta, bio, tags, connection, connectionCount);
 
+  if (sortSelect.value === "suggested" && shared(student).reasons.length) {
+    const why = document.createElement("div");
+    why.className = "why";
+    why.textContent = "Suggested: " + shared(student).reasons.join(", ");
+    card.insertBefore(why, bio);
+  }
+
+  const safety = safetyActions({
+    me: currentUser.uid,
+    other: student.uid,
+    name: student.displayName || "this student",
+    onChange: () => {
+      students = students.filter(item => item.uid !== student.uid);
+      renderStudents();
+    }
+  });
+
   // Relationship requests are sent only from the 18+ Relationships page.
   const commonTypes = allowedTypes.filter(type =>
     type !== "Relationship" &&
@@ -219,6 +284,7 @@ function createStudentCard(student) {
       "You currently have no shared connection categories.";
     requestArea.appendChild(note);
     card.appendChild(requestArea);
+    card.appendChild(safety);
     return card;
   }
 
@@ -371,6 +437,7 @@ function createStudentCard(student) {
 
   requestArea.append(label, select, button, message);
   card.appendChild(requestArea);
+  card.appendChild(safety);
 
   return card;
 }
@@ -378,6 +445,7 @@ function createStudentCard(student) {
 function renderStudents() {
   const search = searchInput.value.trim().toLowerCase();
   grid.innerHTML = "";
+  showMore.hidden = true;
 
   const filtered = students.filter(student => {
     const types = student.connectionTypes || [];
@@ -393,7 +461,10 @@ function renderStudents() {
       ...(student.interests || [])
     ].join(" ").toLowerCase();
 
-    return matchesType && searchable.includes(search);
+    return matchesType && searchable.includes(search) &&
+      (!courseFilter.value || student.course === courseFilter.value) &&
+      (!yearFilter.value || student.year === yearFilter.value) &&
+      (!interestFilter.value || (student.interests || []).includes(interestFilter.value));
   });
 
   sectionTitle.textContent =
@@ -414,9 +485,19 @@ function renderStudents() {
     return;
   }
 
-  filtered.forEach(student => {
+  const byName = (a, b) => (a.displayName || "").localeCompare(b.displayName || "");
+
+  filtered.sort((a, b) =>
+    sortSelect.value === "recent" ? joined(b) - joined(a) :
+    sortSelect.value === "name" ? byName(a, b) :
+    shared(b).score - shared(a).score || joined(b) - joined(a) || byName(a, b)
+  );
+
+  filtered.slice(0, visibleCount).forEach(student => {
     grid.appendChild(createStudentCard(student));
   });
+
+  showMore.hidden = filtered.length <= visibleCount;
 }
 
 document.querySelectorAll(".filters button").forEach(button => {
@@ -437,7 +518,19 @@ document.querySelectorAll(".filters button").forEach(button => {
   });
 });
 
-searchInput.addEventListener("input", renderStudents);
+// A changed search or filter starts again from the first page.
+function restart() {
+  visibleCount = PAGE_SIZE;
+  if (ownProfile) renderStudents();
+}
+
+searchInput.addEventListener("input", restart);
+[courseFilter, yearFilter, interestFilter, sortSelect]
+  .forEach(select => select.addEventListener("change", restart));
+showMore.addEventListener("click", () => {
+  visibleCount += PAGE_SIZE;
+  renderStudents();
+});
 
 const params = new URLSearchParams(window.location.search);
 const requestedType = params.get("type");
@@ -506,6 +599,10 @@ onAuthStateChanged(auth, async user => {
         connectionCount: Number(item.data().connectionCount || 0)
       }));
 
+    const blocked = await loadBlocked(user.uid);
+    students = students.filter(student => !blocked.has(student.uid));
+
+    fillFilters();
     renderStudents();
 
   } catch (error) {
@@ -518,5 +615,6 @@ onAuthStateChanged(auth, async user => {
 });
 </script>
 
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>

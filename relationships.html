@@ -110,19 +110,23 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
   .hero h1{font-size:25px}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
 
-<header>
-  <div class="brand">LKC <span>FINDER</span></div>
-  <nav>
-    <a href="discover.html">Discover</a>
-    <a href="requests.html">My Requests</a>
-    <a href="messages.html">Messages</a>
-    <a href="dashboard.html">Dashboard</a>
-  </nav>
-</header>
+<header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html">Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html" aria-current="page">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
 
 <main>
 
@@ -256,6 +260,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
 <script type="module">
 
 import { auth, db } from "./js/firebase.js";
+import { loadBlocked, safetyActions } from "./js/safety.js";
 import { loadOwnRelationship } from "./js/relationship-store.js";
 
 import {
@@ -517,9 +522,11 @@ async function loadMatches() {
         })
     );
 
+    const blocked = await loadBlocked(currentUser.uid);
+
     const candidates = people
       .filter(person =>
-        person && (person.connectionTypes || []).includes("Relationship")
+        person && !blocked.has(person.uid) && (person.connectionTypes || []).includes("Relationship")
       )
       .map(person => {
 
@@ -738,6 +745,13 @@ async function loadMatches() {
         bio,
         button
       );
+
+      card.appendChild(safetyActions({
+        me: currentUser.uid,
+        other: person.uid,
+        name: person.displayName || "this student",
+        onChange: () => loadMatches()
+      }));
 
       matchesBox.appendChild(card);
 
@@ -1021,5 +1035,6 @@ document.getElementById("hideButton").addEventListener("click", async () => {
 
 </script>
 
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>

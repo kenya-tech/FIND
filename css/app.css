@@ -1,0 +1,37 @@
+/* Shared LKC FINDER theme. Loaded after each page's own styles. */
+:root{--brand:#087a55;--brand-dark:#075c40;--navy:#102a43;--cyan:#0e7490;--line:#e3ebe7}
+body{font-family:'DM Sans',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.app-header{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 5%;background:#fff;border-bottom:1px solid var(--line)}
+.app-header .app-brand{font-size:20px;font-weight:800;color:var(--brand);text-decoration:none;letter-spacing:.04em}
+.app-header .app-brand span{color:var(--navy)}
+.app-header .app-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;margin:0;padding:3px}
+.app-header .app-nav[hidden]{display:none}
+.app-header .app-nav a,.app-header .app-logout{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--navy);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;width:auto;flex:none;margin:0;box-shadow:none;letter-spacing:normal}
+.app-header .app-nav a:hover,.app-header .app-logout:hover{background:#eef6f2;color:var(--brand-dark)}
+.app-header .app-nav a[aria-current=page]{background:var(--brand);color:#fff}
+.app-header .app-logout{color:var(--cyan)}
+.student-card,.request-card,.match,.discovery-card{transition:box-shadow .2s ease,transform .2s ease}
+.student-card:hover,.request-card:hover,.match:hover{box-shadow:0 8px 24px rgba(16,42,67,.08);transform:translateY(-2px)}
+.safety-actions{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px}
+.safety-actions button{border:0;background:none;padding:6px 0;color:#627d98;font-size:12px;font-weight:700;cursor:pointer;width:auto}
+.safety-actions button:hover{color:#a12d2d;text-decoration:underline}
+.chat-header .safety-actions{margin:0 0 0 auto}
+dialog.report{border:0;border-radius:14px;padding:22px;width:min(92vw,420px);margin:auto;box-shadow:0 20px 60px rgba(16,42,67,.3)}
+dialog.report::backdrop{background:rgba(16,42,67,.5)}
+dialog.report label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+dialog.report select,dialog.report textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px}
+dialog.report div{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+dialog.report button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+dialog.report [value=send]{background:var(--brand);color:#fff}
+.filter-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-12px 0 22px}
+.filter-row select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy)}
+.why{font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:10px}
+.show-more[hidden]{display:none}
+.show-more{display:block;margin:22px auto 0;padding:12px 22px;border:1px solid var(--brand);border-radius:30px;background:#fff;color:var(--brand);font-weight:700;cursor:pointer}
+@media(max-width:700px){.filter-row{grid-template-columns:1fr 1fr}.app-header .app-nav{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* The profile page pads its body; let the header reach the edges. */
+.app-header:has(#profileNav){margin:-35px -18px 24px}

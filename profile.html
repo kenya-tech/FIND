@@ -184,19 +184,26 @@ button:disabled {
   }
 }
 </style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
 
+  <header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav" id="profileNav" hidden>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html">Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
+
 <div class="container">
 
-  <div class="brand">LKC FINDER</div>
-
-  <nav id="profileNav" hidden style="display:none;gap:17px;flex-wrap:wrap;margin:12px 0">
-    <a href="dashboard.html" style="color:#176b45;font-weight:700;text-decoration:none">← Dashboard</a>
-    <a href="discover.html" style="color:#176b45;font-weight:700;text-decoration:none">Discover</a>
-    <a href="messages.html" style="color:#176b45;font-weight:700;text-decoration:none">Messages</a>
-  </nav>
+  
 
   <div class="card">
 
@@ -477,7 +484,7 @@ onAuthStateChanged(auth, async user => {
     if (profile.exists()) {
 
       existingProfile = true;
-      document.getElementById("profileNav").style.display = "flex";
+      
       document.getElementById("profileNav").hidden = false;
 
       const data = profile.data();
@@ -684,5 +691,6 @@ form.addEventListener("submit", async event => {
 
 </script>
 
+<script type="module" src="js/nav.js"></script>
 </body>
 </html>

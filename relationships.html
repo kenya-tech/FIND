@@ -256,6 +256,7 @@ footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
 <script type="module">
 
 import { auth, db } from "./js/firebase.js";
+import { loadOwnRelationship } from "./js/relationship-store.js";
 
 import {
   onAuthStateChanged
@@ -267,6 +268,9 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  updateDoc,
+  query,
+  where,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -495,23 +499,28 @@ async function loadMatches() {
 
   try {
 
-    const snapshot = await getDocs(collection(db, "profiles"));
+    // Only opted-in adults are returned; the security rules enforce this too.
+    const snapshot = await getDocs(query(
+      collection(db, "relationshipProfiles"),
+      where("visible", "==", true),
+      where("adultConfirmed", "==", true)
+    ));
 
-    const candidates = snapshot.docs
+    const people = await Promise.all(
+      snapshot.docs
+        .filter(item => item.id !== currentUser.uid)
+        .map(async item => {
+          const profile = await getDoc(doc(db, "profiles", item.id));
+          return profile.exists()
+            ? { ...profile.data(), uid: item.id, relationshipProfile: item.data() }
+            : null;
+        })
+    );
 
-      .filter(item => item.id !== currentUser.uid)
-
-      .map(item => ({
-        uid: item.id,
-        ...item.data()
-      }))
-
+    const candidates = people
       .filter(person =>
-        person.relationshipProfile?.visible === true &&
-        person.relationshipProfile?.adultConfirmed === true &&
-        (person.connectionTypes || []).includes("Relationship")
+        person && (person.connectionTypes || []).includes("Relationship")
       )
-
       .map(person => {
 
         const compatibility = calculateCompatibility(
@@ -644,16 +653,19 @@ async function loadMatches() {
 
             if (status === "rejected") {
 
-              await setDoc(outgoingRef, {
-                senderId: currentUser.uid,
-                receiverId: person.uid,
-                connectionType: "Relationship",
-                status: "pending",
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-              });
+              const declinedAt = outgoingSnap.data().updatedAt?.toMillis?.() || 0;
 
-              button.textContent = "Request sent again";
+            if (Date.now() - declinedAt < 24 * 60 * 60 * 1000) {
+              button.textContent = "Declined: try again after 24 hours";
+              return;
+            }
+
+            await updateDoc(outgoingRef, {
+              status: "pending",
+              updatedAt: serverTimestamp()
+            });
+
+            button.textContent = "Request sent again";
               return;
 
             }
@@ -796,7 +808,9 @@ onAuthStateChanged(auth, async user => {
 
     ownProfile = profileSnap.data();
 
-    const relationship = ownProfile.relationshipProfile || {};
+    const relationship =
+      (await loadOwnRelationship(user.uid, ownProfile)) || {};
+    ownProfile.relationshipProfile = relationship;
 
     document.getElementById("intent").value =
       relationship.intent || "";
@@ -901,12 +915,8 @@ form.addEventListener("submit", async event => {
 
 
     await setDoc(
-      doc(db, "profiles", currentUser.uid),
-      {
-        relationshipProfile,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
+      doc(db, "relationshipProfiles", currentUser.uid),
+      relationshipProfile
     );
 
 
@@ -967,14 +977,13 @@ document.getElementById("hideButton").addEventListener("click", async () => {
     };
 
 
-    await setDoc(
-      doc(db, "profiles", currentUser.uid),
-      {
-        relationshipProfile,
+    // Nothing to hide if preferences were never saved.
+    if (previous.intent) {
+      await updateDoc(doc(db, "relationshipProfiles", currentUser.uid), {
+        visible: false,
         updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
+      });
+    }
 
 
     ownProfile.relationshipProfile = {

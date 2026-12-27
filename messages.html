@@ -346,6 +346,7 @@ nav a.active {
     <a href="discover.html">Discover</a>
     <a href="requests.html">Requests</a>
     <a href="messages.html" class="active">Messages</a>
+    <a href="relationships.html">Relationships</a>
   </nav>
 </header>
 
@@ -441,6 +442,7 @@ let activeConversation = null;
 let stopMessagesListener = null;
 let contacts = [];
 let sending = false;
+let openVersion = 0;
 
 
 function showStatus(text, type = "") {
@@ -627,6 +629,13 @@ function markSelectedContact(uid) {
 // Open a conversation and listen for new messages.
 async function openConversation(contact) {
 
+  // Ignore results from a conversation the student has already left.
+  const version = ++openVersion;
+
+  if (activeConversation?.uid !== contact.uid) {
+    messageInput.value = "";
+  }
+
   if (stopMessagesListener) {
     stopMessagesListener();
     stopMessagesListener = null;
@@ -656,6 +665,8 @@ async function openConversation(contact) {
     const pairSnapshot = await getDoc(
       doc(db, "connectionPairs", contact.pairId)
     );
+
+    if (version !== openVersion) return;
 
     if (!pairSnapshot.exists()) {
 
@@ -702,7 +713,7 @@ async function openConversation(contact) {
         contact.pairId,
         "messages"
       ),
-      orderBy("createdAt", "asc"),
+      orderBy("createdAt", "desc"),
       limit(200)
     );
 
@@ -711,6 +722,8 @@ async function openConversation(contact) {
       messagesQuery,
 
       snapshot => {
+
+        if (version !== openVersion) return;
 
         messagesList.innerHTML = "";
 
@@ -728,7 +741,8 @@ async function openConversation(contact) {
 
         }
 
-        snapshot.forEach(messageDocument => {
+        // The query returns the newest 200; show them oldest first.
+        [...snapshot.docs].reverse().forEach(messageDocument => {
 
           const data = messageDocument.data();
 
@@ -760,6 +774,8 @@ async function openConversation(contact) {
 
       error => {
 
+        if (version !== openVersion) return;
+
         console.error("Message listener error:", error);
 
         showStatus(
@@ -774,6 +790,8 @@ async function openConversation(contact) {
   } catch (error) {
 
     console.error("Conversation error:", error);
+
+    if (version !== openVersion) return;
 
     messagesList.innerHTML = `
       <div class="empty">

@@ -535,6 +535,101 @@ service cloud.firestore {
 
 
     // =========================================
+    // DRINKS PLANS (18+)
+    // =========================================
+
+    function meetupMember() {
+      return isApprovedUser()
+        && exists(/databases/$(database)/documents/meetupMembers/$(request.auth.uid));
+    }
+
+    match /meetupMembers/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if isApprovedUser() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(["adultConfirmed", "createdAt"])
+        && request.resource.data.adultConfirmed == true
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /meetups/{meetupId} {
+      allow read: if meetupMember();
+
+      allow create: if meetupMember()
+        && request.resource.data.keys().hasOnly(["hostId", "title", "place",
+          "startsAt", "drinks", "spots", "note", "guests", "createdAt"])
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.place is string
+        && request.resource.data.place.size() >= 2
+        && request.resource.data.place.size() <= 80
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 200
+        && request.resource.data.drinks in ["either", "soft", "alcohol"]
+        && request.resource.data.spots is int
+        && request.resource.data.spots >= 1
+        && request.resource.data.spots <= 10
+        && request.resource.data.startsAt is timestamp
+        && request.resource.data.startsAt > request.time
+        && request.resource.data.startsAt < request.time + duration.value(31, "d")
+        && request.resource.data.guests is list
+        && request.resource.data.guests.size() == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if meetupMember()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["guests"])
+        && (
+          // The host adds one student who asked, while there is room.
+          (resource.data.hostId == request.auth.uid
+            && request.resource.data.guests.size() == resource.data.guests.size() + 1
+            && request.resource.data.guests.size() <= resource.data.spots
+            && request.resource.data.guests.hasAll(resource.data.guests)
+            && askedAndNotBlocked(
+              request.resource.data.guests.removeAll(resource.data.guests)[0]))
+          // A guest removes only themselves.
+          || (request.auth.uid in resource.data.guests
+            && request.resource.data.guests
+              == resource.data.guests.removeAll([request.auth.uid]))
+        );
+
+      allow delete: if meetupMember() && resource.data.hostId == request.auth.uid;
+
+      function askedAndNotBlocked(guestId) {
+        return exists(/databases/$(database)/documents/meetups/$(meetupId)/joins/$(guestId))
+          && !blockedBetween(request.auth.uid, guestId);
+      }
+
+      match /joins/{userId} {
+        function hostId() {
+          return get(/databases/$(database)/documents/meetups/$(meetupId)).data.hostId;
+        }
+
+        allow read: if meetupMember()
+          && (request.auth.uid == userId || hostId() == request.auth.uid);
+
+        allow create: if meetupMember() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(["userId", "hostId", "status", "createdAt"])
+          && request.resource.data.userId == userId
+          && request.resource.data.hostId == hostId()
+          && hostId() != userId
+          && !blockedBetween(userId, hostId())
+          && request.resource.data.status == "pending"
+          && request.resource.data.createdAt == request.time;
+
+        // The host declines.
+        allow update: if meetupMember() && hostId() == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+          && request.resource.data.status == "declined";
+
+        // Withdrawing is allowed, but a declined student cannot reset it.
+        allow delete: if meetupMember() && request.auth.uid == userId
+          && resource.data.status == "pending";
+      }
+    }
+
+
+    // =========================================
     // BLOCKS AND REPORTS
     // =========================================
 

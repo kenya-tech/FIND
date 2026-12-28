@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drinks | LKC FINDER</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f8f6;color:#102a43;line-height:1.5}
+main{max-width:760px;margin:30px auto;padding:0 16px 50px}
+h1{font-size:28px;margin-bottom:6px}
+h2{font-size:19px;margin:28px 0 12px}
+.muted{color:#627d98;font-size:14px}
+.card{background:#fff;border:1px solid #e3ebe7;border-radius:14px;padding:20px;margin-bottom:14px;overflow-wrap:anywhere}
+.card h3{font-size:18px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;min-width:0;margin-top:5px;padding:11px;border:1px solid #d5e0da;border-radius:9px;font:inherit;background:#fff;color:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:9px;align-items:flex-start}
+.check input{width:auto;margin-top:4px}
+.btn{border:0;border-radius:9px;background:#087a55;color:#fff;padding:11px 17px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.alt{background:#eef2f5;color:#102a43}
+.btn:disabled{opacity:.6;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
+.when{color:#087a55;font-weight:700;margin:6px 0 2px}
+.asker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #e3ebe7;margin-top:12px;padding-top:12px}
+#message{margin:14px 0;font-weight:700;color:#a12d2d}
+#message.success{color:#087a55}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="app-header">
+    <a class="app-brand" href="dashboard.html">LKC <span>FINDER</span></a>
+    <nav class="app-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="discover.html">Discover</a>
+      <a href="requests.html">Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="relationships.html">Relationships</a>
+      <a href="meetups.html" aria-current="page">Drinks</a>
+      <button type="button" id="logoutBtn" class="app-logout">Log out</button>
+    </nav>
+  </header>
+
+<main>
+  <h1>Drinks</h1>
+  <p class="muted">Post when and where you're going, and see who wants to join. For students aged 18 and above.</p>
+  <p id="message" role="status">Loading...</p>
+
+  <section class="card" id="gate" hidden>
+    <h3>Before you join in</h3>
+    <label class="check"><input type="checkbox" id="adult"> I confirm that I am 18 years old or above.</label>
+    <p class="muted">Meet in a public place, tell a friend where you're going, keep an eye on your drink and arrange your own way home.</p>
+    <div class="actions"><button class="btn" id="enter">Continue</button></div>
+  </section>
+
+  <div id="content" hidden>
+    <form class="card" id="postForm">
+      <h3>Post a plan</h3>
+      <label>What's the plan?<input id="title" maxlength="60" minlength="3" placeholder="Friday drinks" required></label>
+      <div class="row">
+        <label>Day and time<input type="datetime-local" id="startsAt" required></label>
+        <label>Place (public venue)<input id="place" maxlength="80" minlength="2" placeholder="Name of the venue" required></label>
+        <label>Drinks
+          <select id="drinks">
+            <option value="either">Soft drinks or alcohol</option>
+            <option value="soft">Soft drinks only</option>
+            <option value="alcohol">Alcohol</option>
+          </select>
+        </label>
+        <label>How many can join?<input type="number" id="spots" min="1" max="10" value="3" required></label>
+      </div>
+      <label>Note (optional)<textarea id="note" maxlength="200" rows="2"></textarea></label>
+      <button class="btn" id="postButton">Post plan</button>
+    </form>
+
+    <h2>Upcoming plans</h2>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script type="module" src="js/meetups.js"></script>
+<script type="module" src="js/nav.js"></script>
+</body>
+</html>
